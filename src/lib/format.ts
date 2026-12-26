@@ -1,3 +1,9 @@
+/**
+ * Purpose:         format UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 export function fmtThr(v: number): string {
   if (!Number.isFinite(v)) return '';
   const two = v.toFixed(2);
@@ -33,6 +39,11 @@ export function consolidationShort(c?: string | null): string {
   return c;
 }
 
+export function sanitizeCsvCell(value: string): string {
+  if (/^[=+\-@]/.test(value)) return `'${value}`;
+  return value;
+}
+
 export function downloadBlob(content: BlobPart, filename: string, type: string): void {
   const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
@@ -43,8 +54,24 @@ export function downloadBlob(content: BlobPart, filename: string, type: string):
   URL.revokeObjectURL(url);
 }
 
-export function sessionStamp(): string {
-  const d = new Date();
-  const iso = d.toISOString().slice(0, 10);
-  return `S-${iso}`;
+export function formatStamp(iso: string, timeZone?: string): string {
+  const date = new Date(iso);
+  const tz = timeZone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+  if (Number.isNaN(date.getTime())) return `${iso} (${tz})`;
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz === 'local' ? undefined : tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const pick = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value || '';
+  return `${pick('year')}-${pick('month')}-${pick('day')} ${pick('hour')}:${pick('minute')}:${pick('second')} ${tz}`;
+}
+
+export function sessionStamp(now = new Date()): string {
+  return `S-${formatStamp(now.toISOString())}`;
 }

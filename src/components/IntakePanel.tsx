@@ -1,3 +1,9 @@
+/**
+ * Purpose:         IntakePanel UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 import { useRef, type ChangeEvent, type RefObject } from 'react';
 import { IconCalc, IconUpload } from '../icons';
 import { SAMPLE_CSV } from '../sample';
@@ -18,6 +24,7 @@ export function IntakePanel({
   onSample,
   onFile,
   onWorkbook,
+  onCohortFiles,
   intakeMode,
   setIntakeMode,
 }: {
@@ -36,6 +43,7 @@ export function IntakePanel({
   onSample: () => void;
   onFile: (file?: File) => void;
   onWorkbook?: (file?: File) => void;
+  onCohortFiles?: (files: File[]) => void;
   intakeMode: 'single' | 'cohort';
   setIntakeMode: (mode: 'single' | 'cohort') => void;
 }) {
@@ -79,8 +87,8 @@ export function IntakePanel({
             onChange={(e: ChangeEvent<HTMLInputElement>) => {
               const files = e.target.files;
               if (!files || files.length === 0) return;
-              if (files.length === 1) onWorkbook?.(files[0]);
-              else onWorkbook?.(files[0]);
+              onCohortFiles?.(Array.from(files));
+              e.target.value = '';
             }}
           />
           <p className="hint">Cohort mode scores every subject with the same thresholds. Sample remains a single-subject control.</p>

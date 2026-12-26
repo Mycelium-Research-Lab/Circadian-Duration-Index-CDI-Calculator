@@ -9,7 +9,7 @@ import { analyzeActivity } from './engine';
 import './styles/mycelium.css';
 
 const defaultResponse = {
-  version: '4.0.1',
+  version: '5.0.0',
   parsed: { activity: [1, 2, 3], detection: { days: 3, resolution: 60 } },
   processed: [1, 2, 3],
   resolution: 60,
@@ -51,7 +51,15 @@ const defaultResponse = {
 };
 
 vi.mock('./engine', () => ({
-  APP_VERSION: '4.0.1',
+  APP_VERSION: '5.0.0',
+  compareBaseline: vi.fn(),
+  parseWorkbook: vi.fn(),
+  scoreCohort: vi.fn(),
+  parseBaseline: vi.fn(),
+  loadStoredBaselineRemote: vi.fn().mockResolvedValue(null),
+  saveStoredBaselineRemote: vi.fn(),
+  clearStoredBaselineRemote: vi.fn(),
+  parseActivity: vi.fn(),
   engineMode: () => 'wasm',
   analyzeActivity: vi.fn(),
 }));
@@ -113,7 +121,7 @@ describe('Mycelium UI interpretation card', () => {
     expect(screen.getAllByText(/Tool created by Joey Taylor/).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByLabelText('Daylight Technical')).toBeTruthy();
     expect(screen.getByLabelText('Command Dark')).toBeTruthy();
-    expect(screen.getAllByText(/v4\.0\.1/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/v5\.0\.0/).length).toBeGreaterThanOrEqual(1);
     const mark = document.querySelector('.brand-mark img');
     expect(mark).toBeTruthy();
     expect(mark.getAttribute('width')).toBe('40');

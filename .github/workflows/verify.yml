@@ -1,0 +1,71 @@
+name: Verify V5
+
+on:
+  push:
+    branches: [v5, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust-and-ui:
+    name: Clippy, tests, deny, audit, TREE, typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.101.0'
+          targets: wasm32-unknown-unknown
+          components: clippy, rustfmt
+
+      - name: Install wasm-bindgen-cli
+        run: cargo install wasm-bindgen-cli --locked --version 0.2.100
+
+      - name: Install audit, deny, and SBOM tools
+        run: cargo install cargo-audit cargo-deny cargo-cyclonedx --locked
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Cargo fmt
+        run: cargo fmt --all -- --check
+
+      - name: Cargo test core adapters
+        run: cargo test -p cdi-core -p cdi-cli -p cdi-wasm -p cdi-tests
+
+      - name: Cargo clippy
+        run: cargo clippy -p cdi-core -p cdi-cli -p cdi-wasm -p cdi-tests --all-targets -- -D warnings
+
+      - name: Cargo audit
+        run: cargo audit
+
+      - name: Cargo deny
+        run: cargo deny check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Frontend tests
+        run: npm test
+
+      - name: TREE.md
+        run: node scripts/check-tree.mjs
+
+      - name: SBOM
+        run: |
+          mkdir -p sbom
+          cargo cyclonedx --format json --all --override-filename cdi-calculator
+          cp src-tauri/cdi-calculator.json sbom/cdi-calculator.cdx.json
+          cp crates/cdi-core/cdi-calculator.json sbom/cdi-core.cdx.json
+          test -s sbom/cdi-calculator.cdx.json

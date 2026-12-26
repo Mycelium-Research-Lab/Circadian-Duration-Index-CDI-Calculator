@@ -1,3 +1,9 @@
+/**
+ * Purpose:         ReportActions UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 import { IconDownload, IconPrint } from '../icons';
 
 export function ReportActions({

@@ -1,3 +1,9 @@
+/**
+ * Purpose:         ResultsView UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 import { ActivityBars, CumulativeChart } from '../charts';
 import { IconDownload } from '../icons';
 import { badgeClass, consolidationShort, fmtNum } from '../lib/format';
@@ -38,6 +44,9 @@ export function ResultsView({
             <button className="btn btn-sm" type="button" onClick={onExport}><IconDownload /> Export</button>
           </div>
         </div>
+        {!response && (
+          <p className="sub" aria-busy="true">Loading the sample score. Charts keep this space reserved until CDI is ready.</p>
+        )}
         <div className="kpis">
           <div className={`kpi ${kpiClass}`}>
             <div className="lbl">
@@ -87,6 +96,7 @@ export function ResultsView({
             <h2 className="card-title">24-Hour Activity Distribution</h2>
             <span className="micro">{nDays > 1 ? `Hourly bins · averaged across ${nDays} days` : 'Activity bins'}</span>
           </div>
+          <p className="chart-scroll-hint">Scroll sideways to read the full chart labels.</p>
           <div className="chart-wrap">
             <ActivityBars hourly={cdi?.hourlyData} onsetLabel={cdi?.timeRange95Percent?.startTimeFormatted} />
           </div>
@@ -100,6 +110,7 @@ export function ResultsView({
             <h2 className="card-title">Cumulative Activity (95% Threshold)</h2>
             <span className="micro">Cumulative % of total activity by time bin</span>
           </div>
+          <p className="chart-scroll-hint">Scroll sideways to read the full chart labels.</p>
           <div className="chart-wrap">
             <CumulativeChart hourly={cdi?.hourlyData} />
           </div>

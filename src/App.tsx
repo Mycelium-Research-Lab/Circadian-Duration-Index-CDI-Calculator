@@ -1,9 +1,16 @@
+/**
+ * Purpose:         App UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { analyzeActivity, APP_VERSION, compareBaseline, engineMode, parseWorkbook, scoreCohort } from './engine';
+import { analyzeActivity, APP_VERSION, compareBaseline, engineMode } from './engine';
+import { operatorError } from './lib/errors';
+import { intakeFailure, scoreCohortFileSet, scoreWorkbookFile } from './lib/intakeHandlers';
 import type { AnalyzeRequest, AnalyzeResponse, BaselineCompare, BaselineRecord, CohortResult } from './engine/types';
-import { IconBars, IconMoon, IconNet, IconSun } from './icons';
-import cdiMark from './assets/cdi-mark.png';
 import { SAMPLE_CSV } from './sample';
+import { CommandBar } from './components/CommandBar';
 import { consolidationShort, fmtNum, fmtThr, sessionStamp } from './lib/format';
 import { exportFeatures, exportJsonReport, exportPdfReport } from './lib/exports';
 import { baselineFromResponse, commitThresholdValue, currentSettings, periodStatusLine as buildPeriodStatus } from './lib/session';
@@ -14,10 +21,11 @@ import { MlView } from './components/MlView';
 import { ReportActions } from './components/ReportActions';
 import { CohortView } from './components/CohortView';
 import { BaselinePanel } from './components/BaselinePanel';
-import { exportBaselineFile, importBaselineFile, loadStoredBaseline, saveStoredBaseline } from './persistence/baselineStore';
+import { clearStoredBaseline, exportBaselineFile, importBaselineFile, loadStoredBaseline, loadStoredBaselineAsync, saveStoredBaseline } from './persistence/baselineStore';
 
 export default function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('cdi-theme') || 'daylight');
+  const [sessionId] = useState(() => sessionStamp());
   const [tab, setTab] = useState('results');
   const [inputKind, setInputKind] = useState('csv');
   const [intakeMode, setIntakeMode] = useState<'single' | 'cohort'>('single');
@@ -38,6 +46,7 @@ export default function App() {
   const [supervisedModel, setSupervisedModel] = useState<unknown>(null);
   const [response, setResponse] = useState<AnalyzeResponse | null>(null);
   const [toast, setToast] = useState('Local Rust engine · offline-ready');
+  const [errorBanner, setErrorBanner] = useState('');
   const [busy, setBusy] = useState(false);
   const [appliedNote, setAppliedNote] = useState('');
   const [phaseShiftAutoNote, setPhaseShiftAutoNote] = useState(false);
@@ -137,7 +146,9 @@ export default function App() {
       setToast(`CDI ${fmtNum(cdi)} (${cons}) · ${engineMode() === 'tauri' ? 'local Rust engine' : 'WASM engine'}`);
       return result;
     } catch (err) {
-      setToast(err instanceof Error ? err.message : String(err));
+      const banner = operatorError(err, 'Scoring failed');
+      setErrorBanner(banner);
+      setToast(banner);
       throw err;
     } finally {
       setBusy(false);
@@ -146,6 +157,7 @@ export default function App() {
 
   useEffect(() => {
     runAnalyze({ loadSample: false, csvText: SAMPLE_CSV, inputKind: 'csv' }).catch(() => {});
+    loadStoredBaselineAsync().then((record) => { if (record) setBaseline(record); }).catch(() => {});
     // initial sample calculation
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -162,8 +174,8 @@ export default function App() {
   const periodStatusLine = buildPeriodStatus({ detected, autoNon24, periodOverride, periodHours, periodMode, usedPeriod });
 
   const envMeta = response
-    ? `SESSION ${sessionStamp()} · ${nDays} day${nDays > 1 ? 's' : ''} × ${cdi?.hourlyData?.length || '-'} bins · ${resolution} min resolution · seed 42`
-    : `SESSION ${sessionStamp()} · local Rust engine`;
+    ? `SESSION ${sessionId} · ${nDays} day${nDays > 1 ? 's' : ''} × ${cdi?.hourlyData?.length || '-'} bins · ${resolution} min resolution · seed 42`
+    : `SESSION ${sessionId} · local Rust engine`;
 
   const unlockPhaseShift = () => {
     phaseShiftLockedRef.current = false;
@@ -188,33 +200,40 @@ export default function App() {
     reader.readAsText(file);
   };
 
+  const scoreOpts = { strong, moderate, periodHours, autoNon24, phaseShift, artifactsOn, baseline };
+
   const handleWorkbook = async (file?: File) => {
     if (!file) return;
     try {
-      const buf = new Uint8Array(await file.arrayBuffer());
-      const parsed = await parseWorkbook(Array.from(buf), intakeMode === 'cohort' ? undefined : 'single', file.name.replace(/\.[^.]+$/, '')) as {
-        subjects?: Array<{ subjectId: string; activity: number[] }>;
-        skipped?: Array<{ subjectId: string; reason: string }>;
-      };
-      if (intakeMode === 'cohort') {
-        const result = await scoreCohort({
-          subjects: parsed.subjects || [],
-          skipped: parsed.skipped || [],
-          settings: currentSettings(strong, moderate, periodHours, autoNon24, phaseShift, artifactsOn),
-          baseline,
-        });
-        setCohort(result);
+      const scored = await scoreWorkbookFile({ ...scoreOpts, file, cohortMode: intakeMode === 'cohort' });
+      if (scored.kind === 'cohort') {
+        setCohort(scored.cohort);
         setTab('cohort');
-        setToast(`Cohort scored · ${result.rows.length} subjects`);
+        setErrorBanner('');
+        setToast(`Cohort scored · ${scored.cohort.rows.length} subjects`);
         return;
       }
-      const series = parsed.subjects?.[0]?.activity;
-      if (!series) throw new Error('Workbook did not yield a subject activity series');
       unlockPhaseShift();
-      await runAnalyze({ activity: series, inputKind: 'activity', csvText: undefined, manualText: undefined });
+      await runAnalyze({ activity: scored.activity, inputKind: 'activity', csvText: undefined, manualText: undefined });
       setToast(`Loaded ${file.name}`);
     } catch (err) {
-      setToast(err instanceof Error ? err.message : String(err));
+      const banner = intakeFailure(err, 'Workbook parse failed');
+      setErrorBanner(banner);
+      setToast(banner);
+    }
+  };
+
+  const handleCohortFiles = async (files: File[]) => {
+    try {
+      const result = await scoreCohortFileSet({ ...scoreOpts, files });
+      setCohort(result);
+      setTab('cohort');
+      setErrorBanner('');
+      setToast(`Cohort scored · ${result.rows.length} subjects`);
+    } catch (err) {
+      const banner = intakeFailure(err, 'Cohort score failed');
+      setErrorBanner(banner);
+      setToast(banner);
     }
   };
 
@@ -227,7 +246,9 @@ export default function App() {
     try {
       await exportPdfReport({ response, cohort, baseline, comparison });
     } catch (err) {
-      setToast(err instanceof Error ? err.message : 'PDF export failed');
+      const banner = operatorError(err, 'PDF export failed');
+      setErrorBanner(banner);
+      setToast(banner);
     }
   };
 
@@ -279,45 +300,7 @@ export default function App() {
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
-      <header className="command-bar">
-        <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            <img src={cdiMark} alt="" width="40" height="40" />
-          </div>
-          <div className="brand-text">
-            <span className="brand-kicker">Mycelium Research Lab · Chronobiology</span>
-            <span className="brand-title">Circadian Duration Index (CDI) Calculator</span>
-            <span className="brand-credit">Tool created by Joey Taylor | Methodology by Dr. Melissa E. Richardson PhD</span>
-          </div>
-        </div>
-        <nav className="nav-tabs" role="tablist" aria-label="Results views">
-          <button className="nav-tab" type="button" role="tab" aria-selected={tab === 'results'} onClick={() => setTab('results')}>
-            <IconBars /> CDI Results
-          </button>
-          <button className="nav-tab" type="button" role="tab" aria-selected={tab === 'ml'} onClick={() => setTab('ml')}>
-            <IconNet /> ML &amp; Pattern Analysis
-          </button>
-          <button className="nav-tab" type="button" role="tab" aria-selected={tab === 'cohort'} onClick={() => setTab('cohort')}>
-            Cohort
-          </button>
-        </nav>
-        <div className="tools">
-          <span className="status-chip" title="Runs fully offline">
-            <span className="mono">v{APP_VERSION}</span>
-            <span className="sep">·</span>
-            <span className="dot" aria-hidden="true" />
-            <span>OFFLINE-READY</span>
-          </span>
-          <div className="theme-switch" role="group" aria-label="Theme">
-            <button className="theme-opt" type="button" aria-pressed={theme === 'daylight'} aria-label="Daylight Technical" title="Daylight Technical" onClick={() => setTheme('daylight')}>
-              <IconSun />
-            </button>
-            <button className="theme-opt" type="button" aria-pressed={theme === 'command-dark'} aria-label="Command Dark" title="Command Dark" onClick={() => setTheme('command-dark')}>
-              <IconMoon />
-            </button>
-          </div>
-        </div>
-      </header>
+      <CommandBar tab={tab} theme={theme} onTab={setTab} onTheme={setTheme} />
 
       <div className="env-strip" role="note" aria-label="Environment and data status">
         <div className="env-left">
@@ -327,7 +310,7 @@ export default function App() {
         <ReportActions onPrint={() => window.print()} onExportReport={handleExportReport} onExportPdf={handleExportPdf} />
       </div>
 
-      <main className="layout" id="main">
+      <main className="layout" id="main" tabIndex={-1}>
         <aside className="sidebar" aria-label="Data input and calibration">
           <SettingsPanel
             response={response}
@@ -409,6 +392,7 @@ export default function App() {
             }}
             onFile={handleFile}
             onWorkbook={handleWorkbook}
+            onCohortFiles={handleCohortFiles}
             intakeMode={intakeMode}
             setIntakeMode={setIntakeMode}
           />
@@ -426,7 +410,8 @@ export default function App() {
               setToast('Baseline imported');
             }}
             onClear={() => {
-              localStorage.removeItem('cdi.baseline.v1');
+              if (!window.confirm('Clear the stored baseline? This action is local and cannot be undone except by import.')) return;
+              clearStoredBaseline();
               setBaseline(null);
               setComparison(null);
             }}
@@ -434,6 +419,8 @@ export default function App() {
         </aside>
 
         <div className="workspace">
+          {errorBanner && <div className="error-banner" role="alert">{errorBanner}</div>}
+          {busy && <p className="sub" aria-busy="true">Scoring is in progress. Layout space stays reserved.</p>}
           {tab === 'results' ? (
             <ResultsView response={response} nDays={nDays} resolution={resolution} onExport={handleExportReport} baseline={baseline} comparison={comparison} />
           ) : tab === 'ml' ? (

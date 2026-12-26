@@ -95,7 +95,7 @@ fn feature_schema_bounded_metrics() {
 
 #[test]
 fn feature_names_match_python_schema_v1() {
-    let raw = include_str!("../../../ml/feature_schema.json");
+    let raw = include_str!("../../ml/feature_schema.json");
     let schema: serde_json::Value = serde_json::from_str(raw).expect("feature_schema.json");
     assert_eq!(schema["schemaVersion"].as_str(), Some("1.0"));
     let names: Vec<&str> = schema["featureNames"]

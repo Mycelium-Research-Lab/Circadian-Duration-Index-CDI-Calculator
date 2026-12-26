@@ -34,7 +34,7 @@ Convention: Mycelium_GovCon_Coding_Convention_v1.md
 
 | Milestone | Date | Evidence packet required |
 | --- | --- | --- |
-| M1 V5 ship | merge of `v5` when golden tests still match | TREE.md, RTM.md, test/clippy/audit/deny/fuzz reports, Phase 5 Adversarial and Pentest Verification Summary, sbom/, RUNBOOK.md, UI Reviewer PASS, DDD Reviewer PASS, lightweight VPAT/ACR |
+| M1 V5 ship | merge of `v5` when golden tests still match | TREE.md, RTM.md, test/clippy/audit/deny/parser-edge reports, Phase 5 Adversarial and Pentest Verification Summary, sbom/, RUNBOOK.md, UI Reviewer PASS, DDD Reviewer PASS, lightweight VPAT/ACR |
 
 ### 1.3 Stakeholders
 

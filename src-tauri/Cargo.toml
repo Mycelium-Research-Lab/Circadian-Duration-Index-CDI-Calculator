@@ -1,7 +1,7 @@
 [package]
 name = "cdi-calculator"
 version.workspace = true
-description = "Circadian Duration Index (CDI) Calculator — Mycelium Research Lab"
+description = "Circadian Duration Index (CDI) Calculator - Mycelium Research Lab"
 authors.workspace = true
 license.workspace = true
 edition.workspace = true
@@ -14,13 +14,13 @@ name = "cdi_calculator_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
-tauri-build = { version = "2", features = [] }
+tauri-build = { version = "2.8.1", features = [] }
 
 [dependencies]
 cdi-core = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-tauri = { version = "2", features = [] }
+tauri = { version = "2.13.1", features = [] }
 
 [features]
 default = ["custom-protocol"]

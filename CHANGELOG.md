@@ -5,6 +5,21 @@ All notable changes to the Circadian Duration Index (CDI) Calculator will be doc
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [5.0.0] - 2026-12-26
+
+### Added
+- Native `.xlsx` / `.xls` import for single-recording and cohort layouts.
+- Stored baseline compare with export/import, drift, and settings-mismatch flags.
+- Multi-subject cohort scoring, skip list, and row drill-in to Results and ML.
+- PDF lab report with ML summary, baseline comparison, methods note, and cohort cover.
+- Convention test layout under `tests/unit`, `tests/integration`, and `tests/edge`.
+
+### Changed
+- Product version **4.0.1 → 5.0.0**. CDI math, period detection, ML, and CSV/manual workflow stay bit-identical to v4.0.1 on the animal golden path.
+- Public repo and Pages URLs point at Mycelium-Research-Lab.
+
+---
+
 ## [4.0.1] - 2026-12-25
 
 ### Added

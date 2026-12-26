@@ -1,0 +1,13 @@
+{
+  "product": "Circadian Duration Index (CDI) Calculator",
+  "version": "5.0.0",
+  "marking": "SIMULATED DATA",
+  "scenes": [
+    "Load the built-in 3-day sample and score CDI",
+    "Show Results charts in Daylight Technical and Command Dark",
+    "Open ML and Pattern Analysis",
+    "Set and compare a baseline",
+    "Score a cohort and open one row",
+    "Export JSON and PDF"
+  ]
+}

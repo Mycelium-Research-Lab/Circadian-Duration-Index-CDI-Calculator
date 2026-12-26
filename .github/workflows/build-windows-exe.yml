@@ -3,7 +3,7 @@ name: Build Windows EXE
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, v5]
     tags: ['v*']
 
 permissions:
@@ -24,8 +24,9 @@ jobs:
           cache: npm
 
       - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@master
         with:
+          toolchain: '1.101.0'
           targets: wasm32-unknown-unknown
           components: clippy, rustfmt
 

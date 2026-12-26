@@ -7,16 +7,26 @@ export function suggest_thresholds_json(json: string): string;
 export function evaluate_supervised_model_json(model_json: string, features_json: string): string;
 export function export_report_json(analysis_json: string): string;
 export function parse_activity_json(text: string, kind: string): string;
+export function parse_workbook_json(json: string): string;
+export function parse_baseline_json_cmd(json: string): string;
+export function compare_baseline_json(json: string): string;
+export function score_cohort_json(json: string): string;
+export function render_pdf_json(json: string): string;
 
 export type InitInput = RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export interface InitOutput {
   readonly memory: WebAssembly.Memory;
   readonly analyze_activity_json: (a: number, b: number, c: number) => void;
+  readonly compare_baseline_json: (a: number, b: number, c: number) => void;
   readonly detect_artifacts_json: (a: number, b: number, c: number) => void;
   readonly evaluate_supervised_model_json: (a: number, b: number, c: number, d: number, e: number) => void;
   readonly export_report_json: (a: number, b: number, c: number) => void;
   readonly parse_activity_json: (a: number, b: number, c: number, d: number, e: number) => void;
+  readonly parse_baseline_json_cmd: (a: number, b: number, c: number) => void;
+  readonly parse_workbook_json: (a: number, b: number, c: number) => void;
+  readonly render_pdf_json: (a: number, b: number, c: number) => void;
+  readonly score_cohort_json: (a: number, b: number, c: number) => void;
   readonly suggest_thresholds_json: (a: number, b: number, c: number) => void;
   readonly version: (a: number) => void;
   readonly __wbindgen_add_to_stack_pointer: (a: number) => number;

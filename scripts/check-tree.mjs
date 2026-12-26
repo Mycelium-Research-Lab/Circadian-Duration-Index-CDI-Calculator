@@ -11,7 +11,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const treePath = resolve(root, 'TREE.md');
 
 function normalize(text) {
-  return text.replace(/^Generated: .*$/m, 'Generated: TIMESTAMP');
+  return text
+    .replace(/^Generated: .*$/m, 'Generated: TIMESTAMP')
+    .replace(/^Commit: .*$/m, 'Commit: SHA');
 }
 
 const before = readFileSync(treePath, 'utf8');

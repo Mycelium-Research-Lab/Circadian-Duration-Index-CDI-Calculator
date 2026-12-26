@@ -1,3 +1,9 @@
+/**
+ * Purpose:         SettingsPanel UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 import { SettingInfoButton, SettingInfoPanel } from './SettingHelp';
 import { IconDb, IconInfo } from '../icons';
 import { fmtThr } from '../lib/format';
@@ -200,7 +206,7 @@ export function SettingsPanel({
             <span className="desc">Weak/absent consolidation</span>
           </div>
         </div>
-        <p className="scale-note"><strong>Click threshold values to edit.</strong> Valid range: 0.0001-1.0000 (max 4 decimals). Lower CDI = stronger consolidation. Type Strong and Moderate for the study.</p>
+        <p className="scale-note"><strong>Click threshold values to edit.</strong> Valid range: 0.0001-1.0000 (max 4 decimals). Lower CDI = stronger consolidation. Type the Strong and Moderate cutoffs for this study.</p>
         <span hidden>{fmtThr(response?.thresholds.strong ?? 0.33)}</span>
       </section>
     </>

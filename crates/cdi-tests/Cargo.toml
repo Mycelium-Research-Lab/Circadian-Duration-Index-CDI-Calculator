@@ -1,0 +1,52 @@
+[package]
+name = "cdi-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Convention test crate that runs tests/unit, tests/integration, and tests/edge"
+
+[dev-dependencies]
+approx = "0.5"
+cdi-core = { workspace = true }
+rust_xlsxwriter = "0.107.0"
+serde_json = { workspace = true }
+
+[[test]]
+name = "golden_lock"
+path = "../../tests/unit/golden_lock.rs"
+
+[[test]]
+name = "domain"
+path = "../../tests/unit/domain.rs"
+
+[[test]]
+name = "ml"
+path = "../../tests/unit/ml.rs"
+
+[[test]]
+name = "intake_excel"
+path = "../../tests/unit/intake_excel.rs"
+
+[[test]]
+name = "baseline"
+path = "../../tests/unit/baseline.rs"
+
+[[test]]
+name = "cohort"
+path = "../../tests/integration/cohort.rs"
+
+[[test]]
+name = "pdf"
+path = "../../tests/integration/pdf.rs"
+
+[[test]]
+name = "surfaces"
+path = "../../tests/integration/surfaces.rs"
+
+[[test]]
+name = "parsers"
+path = "../../tests/edge/parsers.rs"

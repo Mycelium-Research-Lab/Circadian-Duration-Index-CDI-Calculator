@@ -1,4 +1,10 @@
 /**
+ * Purpose:         index UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
+/**
  * Engine adapter: Tauri IPC inside the desktop .exe, WASM in a standard browser.
  */
 
@@ -17,6 +23,7 @@ type WasmApi = {
   export_report_json: (json: string) => string;
   parse_activity_json: (text: string, kind: string) => string;
   parse_workbook_json?: (json: string) => string;
+  parse_baseline_json_cmd?: (json: string) => string;
   score_cohort_json?: (json: string) => string;
   compare_baseline_json?: (json: string) => string;
   render_pdf_json?: (json: string) => string;
@@ -91,13 +98,39 @@ export async function parseActivity(text: string, kind: string): Promise<unknown
   return JSON.parse(wasm.parse_activity_json(text, kind));
 }
 
-export async function parseWorkbook(bytes: number[], hint?: string, fileStem?: string): Promise<unknown> {
-  const payload = { bytes, hint, fileStem };
+export async function parseWorkbook(bytes: number[], hint?: string, fileStem?: string, cohortMode = false): Promise<unknown> {
+  const payload = { bytes, hint, fileStem, cohortMode };
   if (isTauri()) {
     const { invoke } = await import('@tauri-apps/api/core');
-    return invoke('parse_workbook', payload);
+    return invoke('parse_workbook', { bytes, hint, fileStem, cohortMode });
   }
   return viaJson('parse_workbook_json', payload);
+}
+
+export async function parseBaseline(text: string): Promise<BaselineRecord> {
+  if (isTauri()) {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return invoke('parse_baseline', { text });
+  }
+  return viaJson('parse_baseline_json_cmd', text);
+}
+
+export async function loadStoredBaselineRemote(): Promise<BaselineRecord | null> {
+  if (!isTauri()) return null;
+  const { invoke } = await import('@tauri-apps/api/core');
+  return invoke('load_stored_baseline');
+}
+
+export async function saveStoredBaselineRemote(record: BaselineRecord): Promise<void> {
+  if (!isTauri()) return;
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('save_stored_baseline', { record });
+}
+
+export async function clearStoredBaselineRemote(): Promise<void> {
+  if (!isTauri()) return;
+  const { invoke } = await import('@tauri-apps/api/core');
+  await invoke('clear_stored_baseline');
 }
 
 export async function compareBaseline(current: AnalyzeResponse, baseline: BaselineRecord, settings: BaselineRecord['settings']): Promise<BaselineCompare> {
@@ -129,4 +162,4 @@ export function engineMode(): 'tauri' | 'wasm' {
   return isTauri() ? 'tauri' : 'wasm';
 }
 
-export const APP_VERSION = '4.0.1';
+export const APP_VERSION = '5.0.0';

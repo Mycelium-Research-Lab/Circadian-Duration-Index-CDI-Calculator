@@ -16,7 +16,7 @@ The convention bans GPL and AGPL for GovCon deliverables. This repository is a p
 Status: accepted
 Date: 2026-12-26
 
-V5 uses Verification Tier 1 Standard. Kani and Verus are out of scope. Golden lock, unit/integration/edge tests, clippy, audit, deny, SAST, fuzz on untrusted parsers, and reviewer gates are the ship evidence.
+V5 uses Verification Tier 1 Standard. Kani and Verus are out of scope. Golden lock, unit/integration/edge tests, clippy, audit, deny, SAST, parser edge coverage, and reviewer gates are the ship evidence. `cargo-fuzz` needs nightly; `tests/edge/parsers.rs` is the stable-toolchain stand-in.
 
 ## ADR-003 Extra directories crates/ and src-tauri/
 

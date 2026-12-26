@@ -1,6 +1,12 @@
+/**
+ * Purpose:         exports UI module for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
+ * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ */
 import { APP_VERSION, renderPdf } from '../engine';
 import type { AnalyzeResponse, BaselineCompare, BaselineRecord, CohortResult } from '../engine/types';
-import { downloadBlob } from './format';
+import { downloadBlob, sanitizeCsvCell } from './format';
 
 export function exportJsonReport(response: AnalyzeResponse): void {
   const ml = response.ml;
@@ -28,7 +34,11 @@ export function exportFeatures(response: AnalyzeResponse, format: 'csv' | 'json'
   const payload = response.ml?.exportPayload;
   if (!payload) return;
   if (format === 'csv') {
-    downloadBlob(payload.csv, 'cdi_features.csv', 'text/csv');
+    const safe = payload.csv
+      .split('\n')
+      .map((line) => line.split(',').map((cell) => sanitizeCsvCell(cell)).join(','))
+      .join('\n');
+    downloadBlob(safe, 'cdi_features.csv', 'text/csv');
   } else {
     downloadBlob(JSON.stringify(payload, null, 2), 'cdi_features.json', 'application/json');
   }
@@ -40,6 +50,12 @@ export async function exportPdfReport(opts: {
   baseline: BaselineRecord | null;
   comparison: BaselineCompare | null;
 }): Promise<void> {
-  const bytes = await renderPdf(opts);
+  const bytes = await renderPdf({
+    subjectId: opts.cohort ? undefined : 'sample',
+    response: opts.response,
+    cohort: opts.cohort,
+    baseline: opts.baseline,
+    comparison: opts.comparison,
+  });
   downloadBlob(new Uint8Array(bytes), 'cdi_lab_report.pdf', 'application/pdf');
 }

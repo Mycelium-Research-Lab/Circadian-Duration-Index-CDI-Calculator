@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { badgeClass, consolidationShort, fmtHour, fmtNum, fmtThr } from './format';
+import { badgeClass, consolidationShort, fmtHour, fmtNum, fmtThr, formatStamp } from './format';
 
 describe('format helpers', () => {
   it('uses ASCII hyphen for empty numbers', () => {
@@ -21,5 +21,12 @@ describe('format helpers', () => {
 
   it('keeps two-decimal thresholds', () => {
     expect(fmtThr(0.33)).toBe('0.33');
+  });
+
+  it('shows a named time zone without a trailing Z', () => {
+    const stamp = formatStamp('2026-12-26T21:46:59.362Z', 'UTC');
+    expect(stamp).toContain('UTC');
+    expect(stamp).not.toMatch(/Z \(UTC\)/);
+    expect(stamp).not.toContain('T21:46:59');
   });
 });

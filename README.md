@@ -1,6 +1,6 @@
 # Circadian Duration Index (CDI) Calculator
 
-Compute Circadian Duration Index (CDI) from locomotor activity recordings. **v4.0.1** runs entirely on your computer. Nothing is sent to a server.
+Compute Circadian Duration Index (CDI) from locomotor activity recordings. **v5.0.0** runs entirely on your computer. Nothing is sent to a server.
 
 Created by **Joey Taylor**. Methodology by **Dr. Melissa E. Richardson PhD**.
 
@@ -12,18 +12,18 @@ The calculator scores how consolidated an animal's daily activity is. A lower CD
 
 ### 1. Use Online (No Download)
 
-Open the live app: **[https://joey-exe.github.io/Circadian-Duration-Index-CDI-Calculator/](https://joey-exe.github.io/Circadian-Duration-Index-CDI-Calculator/)**
+Open the live app: **[https://mycelium-research-lab.github.io/Circadian-Duration-Index-CDI-Calculator/](https://mycelium-research-lab.github.io/Circadian-Duration-Index-CDI-Calculator/)**
 
 Works in your browser. Once the page has loaded, you can keep using it offline. Your data never leaves your computer.
 
 ### 2. Download for Windows (`.exe`)
 
-Get the latest release: **[https://github.com/joey-exe/Circadian-Duration-Index-CDI-Calculator/releases/latest](https://github.com/joey-exe/Circadian-Duration-Index-CDI-Calculator/releases/latest)**
+Get the latest release: **[https://github.com/Mycelium-Research-Lab/Circadian-Duration-Index-CDI-Calculator/releases/latest](https://github.com/Mycelium-Research-Lab/Circadian-Duration-Index-CDI-Calculator/releases/latest)**
 
 Two files are attached:
 
 - **`cdi-calculator.exe`**: portable single file. Download and double-click. No installer.
-- **`CDI Calculator_4.0.1_x64-setup.exe`**: Windows installer (NSIS). Use this if you want a Start Menu shortcut and an uninstaller.
+- **`CDI Calculator_5.0.0_x64-setup.exe`**: Windows installer (NSIS). Use this if you want a Start Menu shortcut and an uninstaller.
 
 Both are self-contained and offline-ready.
 
@@ -43,7 +43,7 @@ Technical support: joey.taylor.exe@gmail.com. Research support: mrichardson@oakw
 
 ## Features Explained
 
-This section describes every control and result in the **v4.0.1** calculator, in the order you meet them. The engine is the same in the browser (WebAssembly) and in the Windows app.
+This section describes every control and result in the **v5.0.0** calculator, in the order you meet them. The engine is the same in the browser (WebAssembly), the Windows app, and the CLI. CDI math, period detection, and ML stay bit-identical to v4.0.1 on the animal golden path.
 
 ### Privacy and offline operation
 
@@ -56,18 +56,53 @@ The header chip reads **OFFLINE-READY**. The environment strip reads **RESEARCH 
 Two input tabs sit in the sidebar:
 
 - **Manual Input**: paste a list of activity counts (commas or whitespace).
-- **CSV Upload**: click to choose a file, or paste table text. The file picker accepts **`.csv`** and **`.txt`**. The app reads the file as plain text. It does not parse native Excel workbooks. To use **`.xlsx`** or **`.xls`**, open the sheet in Excel (or similar) and **Save As / Export CSV**, then upload that CSV.
+- **CSV Upload**: click to choose a file, or paste table text. The file picker accepts **`.csv`**, **`.txt`**, **`.xlsx`**, and **`.xls`**.
+- **Cohort**: choose a cohort workbook or several recording files. Every subject is scored with the same thresholds.
+
+### Input format examples
+
+Copy these layouts. Excel workbooks use the same headers on the first row.
+
+1. Manual paste:
+
+```text
+45 35 24 65 65 24 56 35 35 56 24 14
+```
+
+2. ClockLab CSV or TXT (`day 1`, `day 2`, `day 3`):
+
+```text
+day 1,day 2,day 3
+45,35,24
+65,65,24
+```
+
+3. Two-column CSV (`time`, `activity`):
+
+```text
+time,activity
+0,12
+1,18
+```
+
+4. Single-recording Excel ClockLab: first sheet headers `day 1`, `day 2`, `day 3`.
+5. Single-recording Excel two-column: first sheet headers `time`, `activity`.
+6. Cohort sheets: one subject per sheet. The sheet name is the subject id. Each sheet uses a single-recording layout.
+7. Cohort long form: headers `subject_id`, `time`, `activity`. Repeating ids group into one subject.
+8. Cohort wide subjects: header `time` plus two or more subject columns.
+9. Cohort wide days: headers `subject_id`, `day 1`, `day 2`, `day 3`.
+10. Baseline JSON: `schemaVersion` must be `"1"`. Any other schema is rejected. Scoring still runs.
 
 The parser understands two table layouts:
 
-1. A ClockLab-style multi-day table whose header includes **day 1**, **day 2**, and **day 3** (tabs or commas). Columns are concatenated in order.
+1. A ClockLab-style multi-day table whose header includes **day 1**, **day 2**, and **day 3** (tabs or commas). The words must include the space: `day 1`, not `day1`. Columns are concatenated in order.
 2. A two-column table: time bin, then activity. Duplicate time bins are averaged.
 
 Click **Sample** for a built-in 3-day hourly table (24 bins per day). That sample scores about **CDI 0.708 (Weak)** with default settings.
 
 Click **Calculate CDI** after you paste or upload. The app also loads the sample once on first open so the charts are not empty.
 
-**Set Baseline** re-runs the calculation and shows the current CDI in a status message. It does not store a separate control recording for later comparison.
+**Set Baseline** re-runs the calculation and stores one control result plus settings. Later scores compare against that baseline. Drift is flagged when absolute CDI delta is at least 0.001, consolidation labels differ, or absolute period delta is at least 0.1 hours. ML values are stored and shown. They do not set the drift flag.
 
 The engine auto-detects:
 
@@ -98,7 +133,14 @@ The **CDI Results** tab shows four summary numbers: CDI Score, Time to 95% Activ
 | **Moderate** | CDI at or below **0.66** | In between |
 | **Weak** | above the moderate cutoff | Activity is spread out (the UI shortens the engine's "Weak/Absent" label to **Weak**) |
 
-You can type new Strong and Moderate values (0.0001-1.0000, at most 4 decimals). Weak is derived (just above Moderate). The rule is always `0 < strong < moderate <= 1`. Use **Reset defaults** on the ML tab to restore 0.33 / 0.66, or apply suggested values from clustering (see Machine Learning).
+You can type new Strong and Moderate values (0.0001-1.0000, at most 4 decimals). Weak is derived (just above Moderate). The rule is always `0 < strong < moderate <= 1`. There is no Animal/Human toggle. Type the cutoffs your protocol uses.
+
+| Protocol | Strong | Moderate | Notes |
+| --- | --- | --- | --- |
+| Mouse (app default) | 0.33 | 0.66 | Matches the published animal method and v4.0.1 defaults |
+| Estimated human | 0.75* | 0.83* | Starting estimates only. Asterisk means the lab must confirm on its own recordings. The app does not switch these in automatically |
+
+Use **Reset defaults** on the ML tab to restore 0.33 / 0.66, or apply suggested values from clustering (see Machine Learning).
 
 A worked example from the method (48 bins at 30 minutes, 16-bin active bout): CDI = 16/48 = **0.333**.
 
@@ -134,7 +176,7 @@ A sub-option, **Auto-calculate from period (Δφ = τ - 24h)**, is on by default
 
 ### Interactive charts and UI
 
-Two tabs: **CDI Results** and **ML & Pattern Analysis**.
+Three tabs: **CDI Results**, **ML & Pattern Analysis**, and **Cohort**.
 
 **24-Hour Activity Distribution** (bar chart):
 
@@ -155,7 +197,9 @@ Two tabs: **CDI Results** and **ML & Pattern Analysis**.
 
 **Export report** (environment strip and results header) downloads `cdi_report.json`: version, timestamp, CDI result, resolution, day count, period, detected period, thresholds, and a compact ML summary (features, pattern, longitudinal, clustering, artifact counts). This file is built in the page. It is not sent anywhere.
 
-The footer shows **v4.0.1** and whether you are on **Tauri v2** (Windows app) or **browser WASM**.
+**Export PDF** downloads a lab report with CDI, period, consolidation, ML summary, baseline comparison when one is stored, a methods note, and a cohort cover page when a cohort was scored.
+
+The footer shows **v5.0.0** and whether you are on **Tauri v2** (Windows app) or **browser WASM**.
 
 ---
 
@@ -280,7 +324,7 @@ The script can train **random forest** (default) or **gradient boosting**, with 
 <details>
 <summary>For Developers: Build from Source &amp; Architecture</summary>
 
-**v4.0.1** is a Rust-powered Tauri v2 desktop app with a Mycelium UI frontend. Circadian math and ML live in a pure Rust crate. No Python runtime and no network calls at calculation time.
+**v5.0.0** is a Rust-powered Tauri v2 desktop app with a Mycelium UI frontend. Circadian math and ML live in a pure Rust crate. No Python runtime and no network calls at calculation time.
 
 **Prerequisites:** Rust stable (1.82+; Tauri v2 currently needs about 1.92), Node 22+, system WebView (WebView2 on Windows).
 
@@ -319,6 +363,8 @@ The UI calls Tauri `invoke` inside the `.exe` and the same `cdi-core` engine com
 ```bash
 cargo run -p cdi-cli -- --sample
 cargo run -p cdi-cli -- --csv path/to/activity.csv
+cargo run -p cdi-cli -- --xlsx path/to/recording.xlsx --json
+cargo run -p cdi-cli -- --cohort path/to/cohort.xlsx --baseline baseline.json --pdf report.pdf
 ```
 
 ### Architecture (Domain-Driven Design)
