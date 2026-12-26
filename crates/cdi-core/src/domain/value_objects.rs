@@ -1,3 +1,8 @@
+// Purpose:         Validate thresholds, periods, and consolidation labels used by scoring.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Strong stays below Moderate. Period hours stay inside 20-28.
+// Failure Modes:   Out-of-range values return DomainError. Invalid labels are not constructed.
+// Bounded Context: Scoring
 //! Self-validating value objects (ubiquitous language).
 
 use serde::{Deserialize, Serialize};

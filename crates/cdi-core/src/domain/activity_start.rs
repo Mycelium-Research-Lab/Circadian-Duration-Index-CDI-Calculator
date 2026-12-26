@@ -1,3 +1,8 @@
+// Purpose:         Find the first consistent activity start bin on the normalized profile.
+// Requirement IDs: REQ-EXCEL, REQ-GOLDEN
+// Invariants:      The start index does not change the circular CDI value.
+// Failure Modes:   Empty or flat series return bin 0. Callers keep the prior CDI result.
+// Bounded Context: Scoring
 //! Consistent activity-onset detection (v3.3.0 helper).
 //! Reference only — it does not change the circular CDI value.
 

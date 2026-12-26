@@ -1,3 +1,7 @@
+// Purpose:         Lock circular CDI, filters, period detection, and phase-shift math.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Appendix A CDI stays one third. Golden clocks stay on v4 values.
+// Failure Modes:   A numeric mismatch fails the test. Production math is not rewritten here.
 use cdi_core::domain::DetectedPeriod;
 use cdi_core::{
     apply_bottom5_percent_filter, autocorrelation_peak, calculate_cdi, compute_phase_shift_hours, compute_shift_bins,

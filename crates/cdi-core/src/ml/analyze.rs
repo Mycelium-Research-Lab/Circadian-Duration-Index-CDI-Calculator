@@ -1,3 +1,7 @@
+// Purpose:         Run artifact, feature, clustering, longitudinal, and pattern analysis.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Artifact cleaning is opt-in. Seed 42 stays the default.
+// Failure Modes:   Day-split failures return DomainError. Classic CDI stays unchanged when detection is off.
 //! Orchestrates offline ML analysis for a parsed activity recording.
 
 use serde::{Deserialize, Serialize};
@@ -62,130 +66,133 @@ pub struct MlAnalysis {
     pub export_payload: FeatureExport,
 }
 
-pub fn run_ml_analysis(input: MlAnalysisInput) -> Result<MlAnalysis, crate::domain::DomainError> {
-    let days = if input.n_days > 1 && input.activity.len() % input.n_days as usize == 0 {
+fn effective_days(input: &MlAnalysisInput) -> u32 {
+    if input.n_days > 1 && input.activity.len() % input.n_days as usize == 0 {
         input.n_days
     } else {
         1
-    };
-    let day_series = if days > 1 {
-        split_into_days(&input.activity, days)?
-    } else {
-        vec![input.activity.clone()]
-    };
-
-    let artifacts = detect_artifacts(&input.activity, input.resolution, Some(input.seed));
-
-    let mut effective_exclude: Vec<usize> = Vec::new();
-    if input.artifact_detection_enabled {
-        if !input.excluded_bins.is_empty() {
-            effective_exclude = input.excluded_bins.clone();
-        } else {
-            effective_exclude = artifacts
-                .flags
-                .iter()
-                .enumerate()
-                .filter_map(|(i, flag)| if *flag { Some(i) } else { None })
-                .collect();
-        }
     }
+}
 
-    let cleaned_activity = if effective_exclude.is_empty() {
-        input.activity.clone()
+fn series_by_day(activity: &[f64], days: u32) -> Result<Vec<Vec<f64>>, crate::domain::DomainError> {
+    if days > 1 {
+        split_into_days(activity, days)
     } else {
-        exclude_artifact_bins(&input.activity, &effective_exclude)
-    };
+        Ok(vec![activity.to_vec()])
+    }
+}
 
-    let cdi_options = CdiOptions {
+fn exclusion_list(input: &MlAnalysisInput, artifacts: &ArtifactReport) -> Vec<usize> {
+    if !input.artifact_detection_enabled {
+        return Vec::new();
+    }
+    if !input.excluded_bins.is_empty() {
+        return input.excluded_bins.clone();
+    }
+    artifacts
+        .flags
+        .iter()
+        .enumerate()
+        .filter_map(|(i, flag)| if *flag { Some(i) } else { None })
+        .collect()
+}
+
+fn cdi_options(input: &MlAnalysisInput) -> CdiOptions {
+    CdiOptions {
         resolution: input.resolution,
         period_hours: input.period_hours,
         strong_threshold: input.strong_threshold,
         moderate_threshold: input.moderate_threshold,
         apply_bottom5_filter: true,
-    };
+    }
+}
 
-    let raw_profile = if days > 1 {
-        average_across_days(&day_series)
+fn profile_cdi(activity: &[f64], days: &[Vec<f64>], n_days: u32, options: CdiOptions) -> Option<CdiResult> {
+    let profile = if n_days > 1 {
+        average_across_days(days)
     } else {
-        input.activity.clone()
+        activity.to_vec()
     };
-    let raw_cdi = calculate_cdi(&raw_profile, cdi_options);
+    calculate_cdi(&profile, options)
+}
 
-    let cleaned_days = if days > 1 {
-        split_into_days(&cleaned_activity, days)?
-    } else {
-        vec![cleaned_activity.clone()]
-    };
-    let cleaned_profile = if days > 1 {
-        average_across_days(&cleaned_days)
-    } else {
-        cleaned_activity.clone()
-    };
-    let cleaned_cdi = calculate_cdi(&cleaned_profile, cdi_options);
-
-    let series_for_features = if input.artifact_detection_enabled {
-        &cleaned_activity
-    } else {
-        &input.activity
-    };
-    let days_for_features = if input.artifact_detection_enabled {
-        &cleaned_days
-    } else {
-        &day_series
-    };
-
-    let feat_opts = FeatureOptions {
+fn feature_options(
+    input: &MlAnalysisInput,
+    days: u32,
+    day_series: &[Vec<f64>],
+    raw_cdi: Option<CdiResult>,
+    cleaned_cdi: Option<CdiResult>,
+) -> FeatureOptions {
+    FeatureOptions {
         resolution: input.resolution,
         n_days: days,
         period_hours: input.period_hours,
-        day_series: Some(days_for_features.clone()),
+        day_series: Some(day_series.to_vec()),
         cdi_result: if input.artifact_detection_enabled {
-            cleaned_cdi.clone()
+            cleaned_cdi
         } else {
-            raw_cdi.clone()
+            raw_cdi
         },
         strong_threshold: input.strong_threshold,
         moderate_threshold: input.moderate_threshold,
         use_average_for_cdi: true,
-    };
+    }
+}
 
+pub fn run_ml_analysis(input: MlAnalysisInput) -> Result<MlAnalysis, crate::domain::DomainError> {
+    let days = effective_days(&input);
+    let day_series = series_by_day(&input.activity, days)?;
+    let artifacts = detect_artifacts(&input.activity, input.resolution, Some(input.seed));
+    let effective_exclude = exclusion_list(&input, &artifacts);
+    let cleaned_activity = if effective_exclude.is_empty() {
+        input.activity.clone()
+    } else {
+        exclude_artifact_bins(&input.activity, &effective_exclude)
+    };
+    let options = cdi_options(&input);
+    let raw_cdi = profile_cdi(&input.activity, &day_series, days, options);
+    let cleaned_days = series_by_day(&cleaned_activity, days)?;
+    let cleaned_cdi = profile_cdi(&cleaned_activity, &cleaned_days, days, options);
+    let series_for_features = if input.artifact_detection_enabled {
+        cleaned_activity.as_slice()
+    } else {
+        input.activity.as_slice()
+    };
+    let days_for_features = if input.artifact_detection_enabled {
+        cleaned_days.as_slice()
+    } else {
+        day_series.as_slice()
+    };
+    let feat_opts = feature_options(&input, days, days_for_features, raw_cdi.clone(), cleaned_cdi.clone());
     let aggregate = extract_features(series_for_features, feat_opts.clone());
     let per_day = extract_per_day_features(days_for_features, &feat_opts);
-    let clustering = suggest_adaptive_thresholds(&per_day, Some(input.seed));
-    let longitudinal = track_longitudinal(&per_day);
-    let pattern = characterize_with_optional_supervised(&aggregate.features, input.supervised_model.as_ref());
-
-    let export_payload = build_feature_export(
-        Some(&aggregate),
-        &per_day,
-        serde_json::json!({
-            "resolutionMinutes": input.resolution,
-            "nDays": days,
-            "periodHours": input.period_hours,
-            "artifactDetectionEnabled": input.artifact_detection_enabled,
-            "excludedBinCount": effective_exclude.len(),
-        }),
-    );
-
+    let mut excluded = effective_exclude;
+    excluded.sort_unstable();
     let cdi_delta = match (&raw_cdi, &cleaned_cdi) {
         (Some(r), Some(c)) => Some(c.cdi - r.cdi),
         _ => None,
     };
-
-    let mut excluded = effective_exclude;
-    excluded.sort_unstable();
-
     Ok(MlAnalysis {
         artifacts,
-        excluded_bins: excluded,
+        excluded_bins: excluded.clone(),
         raw_cdi,
         cleaned_cdi,
         cdi_delta,
-        features: aggregate,
-        per_day,
-        clustering,
-        longitudinal,
-        pattern,
-        export_payload,
+        features: aggregate.clone(),
+        per_day: per_day.clone(),
+        clustering: suggest_adaptive_thresholds(&per_day, Some(input.seed)),
+        longitudinal: track_longitudinal(&per_day),
+        pattern: characterize_with_optional_supervised(&aggregate.features, input.supervised_model.as_ref()),
+        export_payload: build_feature_export(
+            Some(&aggregate),
+            &per_day,
+            serde_json::json!({
+                "resolutionMinutes": input.resolution,
+                "nDays": days,
+                "periodHours": input.period_hours,
+                "artifactDetectionEnabled": input.artifact_detection_enabled,
+                "excludedBinCount": excluded.len(),
+            }),
+        ),
     })
 }

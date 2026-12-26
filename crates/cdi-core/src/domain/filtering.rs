@@ -1,3 +1,8 @@
+// Purpose:         Apply the bottom 5 percent activity filter used by circular CDI.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep the v4 threshold, filtered total, and 95 percent target.
+// Failure Modes:   Empty or zero series return an unfiltered copy. Invalid values stay finite or fail closed.
+// Bounded Context: Scoring
 //! Bottom 5% activity filtering (paper Algorithm 1 / v3.3.0 calculator).
 //!
 //! Sort A, T = A_sorted[floor(0.05 * n)], then keep a_i only if a_i > T.

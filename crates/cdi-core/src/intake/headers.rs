@@ -1,3 +1,7 @@
+// Purpose:         Classify ClockLab, two-column, wide, and long-form workbook headers.
+// Requirement IDs: REQ-EXCEL, REQ-GOLDEN
+// Invariants:      Header tokens stay case-insensitive. Unknown layouts are rejected.
+// Failure Modes:   A missing or undocumented header returns an intake error. No sheet is scored.
 //! Exact trimmed, case-insensitive Excel header matching.
 
 pub fn normalize_header(value: &str) -> String {

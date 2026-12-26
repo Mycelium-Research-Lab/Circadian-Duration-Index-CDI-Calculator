@@ -18,7 +18,7 @@ The CDI Calculator runs offline. The engine never opens a network socket.
 
 ## Parsers
 
-CSV, Excel, and baseline JSON are untrusted. Phase 5 covers those parsers with `tests/edge/parsers.rs` randomized bytes on the pinned stable toolchain. `cargo-fuzz` needs nightly and is not installed here. Adversarial and pentest checks run only against Mycelium-owned local builds.
+CSV, Excel, baseline JSON, and supervised model JSON are untrusted. Phase 5 covers those parsers with cargo-fuzz targets in `fuzz/fuzz_targets` for `parse_activity`, `parse_workbook`, `parse_baseline`, and `load_supervised`. `tests/edge/parsers.rs` remains additional stable-toolchain coverage. Adversarial and pentest checks run only against Mycelium-owned local builds.
 
 ## SAST
 

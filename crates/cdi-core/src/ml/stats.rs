@@ -1,3 +1,7 @@
+// Purpose:         Provide mean, standard deviation, clamp, and linear regression helpers.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Empty slices return 0. Clamp stays inclusive.
+// Failure Modes:   Non-finite inputs propagate. Callers must reject them before scoring.
 //! Numeric helpers matching `src/ml/stats.js`.
 
 use crate::domain::js_mod;

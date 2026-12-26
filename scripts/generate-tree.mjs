@@ -16,6 +16,9 @@ const skipDir = new Set([
   'dist-windows',
   '.superpowers',
   'coverage',
+  '.mypy_cache',
+  '.ruff_cache',
+  '.venv',
 ]);
 
 function gitIgnored(rel) {
@@ -99,6 +102,7 @@ const lines = [
   '- demos/         feature and usage motion artifacts',
   '- sbom/          CycloneDX / SPDX SBOM output',
   '- ml/            Python training scaffold, not the scoring engine',
+  '- fuzz/          cargo-fuzz parser targets; excluded from the product workspace',
   '',
   'TREE.md itself is omitted from the file table so the generator is stable.',
   '',

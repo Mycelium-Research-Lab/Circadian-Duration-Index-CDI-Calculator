@@ -1,3 +1,7 @@
+// Purpose:         Export offline ML modules used after CDI scoring.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      ML stays deterministic and local. Classic CDI is independent when artifacts are off.
+// Failure Modes:   Model or day-split errors return DomainError to the host.
 //! Offline ML modules — pure Rust, deterministic, no network or Python runtime.
 
 mod analyze;

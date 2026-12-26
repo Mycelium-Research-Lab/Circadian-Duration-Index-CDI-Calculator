@@ -1,3 +1,7 @@
+// Purpose:         Lock sample CDI across CSV parse, workbook reject, and shared engine paths.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      CLI, WASM, and core surfaces share one CDI value.
+// Failure Modes:   A surface mismatch or unreadable workbook success fails the test.
 //! Same cdi-core commands that Pages WASM, Tauri IPC, and the CLI call.
 
 use cdi_core::{

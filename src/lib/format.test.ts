@@ -1,3 +1,9 @@
+/**
+ * Purpose:         Lock number, threshold, and consolidation formatting helpers.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      CDI display keeps three decimals when needed. Thresholds keep four.
+ * Failure Modes:   A format mismatch fails the test.
+ */
 import { describe, expect, it } from 'vitest';
 import { badgeClass, consolidationShort, fmtHour, fmtNum, fmtThr, formatStamp } from './format';
 

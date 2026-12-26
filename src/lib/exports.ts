@@ -1,8 +1,8 @@
 /**
- * Purpose:         exports UI module for CDI Calculator V5.
+ * Purpose:         Download JSON, PDF, and feature exports from the current response.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Export filenames stay local. No network upload occurs.
+ * Failure Modes:   A missing response is a no-op. PDF failures throw to the session banner.
  */
 import { APP_VERSION, renderPdf } from '../engine';
 import type { AnalyzeResponse, BaselineCompare, BaselineRecord, CohortResult } from '../engine/types';

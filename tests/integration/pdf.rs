@@ -1,3 +1,7 @@
+// Purpose:         Lock PDF report text for single-subject and cohort covers.
+// Requirement IDs: REQ-PDF
+// Invariants:      Author, methodology, and CDI fields stay extractable.
+// Failure Modes:   Missing locked text fails the test.
 use cdi_core::{analyze_activity, build_report, render_pdf, AnalyzeRequest, BuildReportRequest};
 
 #[test]

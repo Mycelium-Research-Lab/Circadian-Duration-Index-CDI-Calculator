@@ -1,8 +1,9 @@
 /**
- * Purpose:         types UI module for CDI Calculator V5.
+ * Purpose:         Declare TypeScript types for analyze, ML, cohort, and baseline payloads.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Field names stay camelCase to match the Rust serde output.
+ * Bounded Context: ML
+ * Failure Modes:   Missing optional fields stay undefined. The UI renders empty states.
  */
 export interface HourlyBin {
   bin: number;

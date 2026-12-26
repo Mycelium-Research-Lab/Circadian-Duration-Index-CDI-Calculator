@@ -1,3 +1,8 @@
+// Purpose:         Detect days and resolution, then normalize a series to the period length.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      24 bins at 30 min stay hourly. Expected bins above 100000 leave the series unchanged.
+// Failure Modes:   Empty data returns None. Non-finite expected length returns the input unchanged.
+// Bounded Context: Scoring
 //! Auto-detect time resolution and day count; normalize to a circadian period.
 
 use serde::{Deserialize, Serialize};
@@ -63,6 +68,9 @@ pub fn expected_bins_for_period(period_hours: f64, resolution_minutes: u32) -> f
 /// hourly data and are not padded to 48 bins.
 pub fn normalize_to_period(activity_data: &[f64], resolution_minutes: u32, period_hours: f64) -> Vec<f64> {
     let expected_bins = expected_bins_for_period(period_hours, resolution_minutes);
+    if !expected_bins.is_finite() || expected_bins > 100_000.0 {
+        return activity_data.to_vec();
+    }
     let expected = expected_bins as usize; // JS truncates when used as a length comparison via `<`
                                            // JS: `normalizedData.length < expectedBins` with expectedBins as float (e.g. 48).
     let mut normalized = activity_data.to_vec();

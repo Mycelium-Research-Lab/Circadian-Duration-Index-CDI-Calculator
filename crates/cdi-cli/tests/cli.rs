@@ -1,3 +1,7 @@
+// Purpose:         Lock CLI sample JSON, missing-input failure, and stdin CSV scoring.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Sample CDI stays the v4 value. Bare CLI loads the sample.
+// Failure Modes:   A non-zero unexpected exit or CDI mismatch fails the test.
 use std::process::Command;
 
 fn cli() -> Command {

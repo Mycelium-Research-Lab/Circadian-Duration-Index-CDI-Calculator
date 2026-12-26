@@ -1,3 +1,7 @@
+// Purpose:         Compare current engine JSON to the locked v4.0.1 golden files.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      CDI, period, and workflow outputs stay bit-identical except allowed ML CSV ULP drift.
+// Failure Modes:   Any golden mismatch fails the test.
 use cdi_core::{analyze_activity, parse_activity_input, AnalyzeRequest};
 use std::fs;
 use std::path::PathBuf;

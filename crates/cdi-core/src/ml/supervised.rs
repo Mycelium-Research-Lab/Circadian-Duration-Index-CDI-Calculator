@@ -1,3 +1,7 @@
+// Purpose:         Load and evaluate JSON random forest, boosting, and logistic models.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Only the three documented model types are accepted. Tree walks are step-bounded.
+// Failure Modes:   Missing fields, cyclic trees, or bad feature indexes fail closed or stop the walk.
 //! Pure-Rust JSON loader/evaluator for models exported by `ml/train_classifier.py`.
 
 use serde::{Deserialize, Serialize};
@@ -126,17 +130,41 @@ fn leaf_counts(values: &serde_json::Value, node: usize) -> Vec<f64> {
     }
 }
 
-fn tree_predict_proba(tree: &TreeTable, x: &[f64], n_classes: usize) -> Vec<f64> {
+fn walk_tree_node(tree: &TreeTable, x: &[f64]) -> usize {
     let mut node: i32 = 0;
     let left = &tree.children_left;
     let right = &tree.children_right;
-    while node >= 0 && (node as usize) < left.len() && left[node as usize] != -1 && right[node as usize] != -1 {
+    let max_steps = left.len();
+    for _ in 0..max_steps {
+        if node < 0 {
+            break;
+        }
         let idx = node as usize;
-        let f = tree.feature[idx] as usize;
-        let t = tree.threshold[idx];
-        node = if x[f] <= t { left[idx] } else { right[idx] };
+        if idx >= left.len() || idx >= right.len() || idx >= tree.feature.len() || idx >= tree.threshold.len() {
+            break;
+        }
+        if left[idx] == -1 || right[idx] == -1 {
+            break;
+        }
+        let feature = tree.feature[idx];
+        if feature < 0 {
+            break;
+        }
+        let feature_idx = feature as usize;
+        if feature_idx >= x.len() {
+            break;
+        }
+        node = if x[feature_idx] <= tree.threshold[idx] {
+            left[idx]
+        } else {
+            right[idx]
+        };
     }
-    let counts = leaf_counts(&tree.value, node.max(0) as usize);
+    node.max(0) as usize
+}
+
+fn tree_predict_proba(tree: &TreeTable, x: &[f64], n_classes: usize) -> Vec<f64> {
+    let counts = leaf_counts(&tree.value, walk_tree_node(tree, x));
     let total: f64 = counts.iter().sum::<f64>().max(1.0);
     let mut proba = vec![0.0; n_classes];
     for (c, p) in proba.iter_mut().enumerate().take(n_classes.min(counts.len())) {
@@ -194,20 +222,9 @@ fn argmax(arr: &[f64]) -> usize {
 }
 
 fn regression_leaf_value(tree: &TreeTable, x: &[f64]) -> f64 {
-    let mut node: i32 = 0;
-    let left = &tree.children_left;
-    let right = &tree.children_right;
-    while node >= 0 && (node as usize) < left.len() && left[node as usize] != -1 && right[node as usize] != -1 {
-        let idx = node as usize;
-        node = if x[tree.feature[idx] as usize] <= tree.threshold[idx] {
-            left[idx]
-        } else {
-            right[idx]
-        };
-    }
     let leaf = tree
         .value
-        .get(node.max(0) as usize)
+        .get(walk_tree_node(tree, x))
         .cloned()
         .unwrap_or(serde_json::Value::Null);
     match leaf {
@@ -238,148 +255,145 @@ fn parse_coef_row(value: &serde_json::Value) -> Vec<f64> {
     }
 }
 
-pub fn infer_supervised(
-    model: &SupervisedModel,
-    features: &CircadianFeatures,
-) -> Result<SupervisedInference, DomainError> {
-    let type_name = model.model_type.as_str();
-    let x = vector_from_features(&model.feature_names, features);
-    let n_classes = model.classes.len();
-    let proba = match type_name {
-        "logistic_regression" => {
-            let coef = model
-                .coef
-                .as_ref()
-                .ok_or_else(|| DomainError::SupervisedModel("logistic_regression model is missing coef.".into()))?;
-            let intercept = model.intercept.as_ref().ok_or_else(|| {
-                DomainError::SupervisedModel("logistic_regression model is missing intercept.".into())
-            })?;
-            if n_classes == 2
-                && (coef
-                    .as_array()
-                    .map(|a| a.first().map(serde_json::Value::is_number).unwrap_or(false))
-                    .unwrap_or(false)
-                    || coef.is_array()
-                        && coef
-                            .as_array()
-                            .is_some_and(|a| a.first().map(serde_json::Value::is_number).unwrap_or(false)))
-            {
-                // binary: coef may be 1-D
-                let w = if coef
-                    .as_array()
-                    .is_some_and(|a| a.first().map(serde_json::Value::is_array).unwrap_or(false))
-                {
-                    parse_coef_row(&coef.as_array().unwrap()[0])
-                } else {
-                    parse_coef_row(coef)
-                };
-                let b = match intercept {
-                    serde_json::Value::Array(arr) => arr.first().and_then(|v| v.as_f64()).unwrap_or(0.0),
-                    serde_json::Value::Number(n) => n.as_f64().unwrap_or(0.0),
-                    _ => 0.0,
-                };
-                let mut z = b;
-                for (j, wj) in w.iter().enumerate() {
-                    z += wj * x.get(j).copied().unwrap_or(0.0);
-                }
-                let p1 = 1.0 / (1.0 + (-z).exp());
-                vec![1.0 - p1, p1]
-            } else if n_classes == 2 && coef.as_array().is_some_and(|a| !a.is_empty() && a[0].is_number()) {
-                let w = parse_coef_row(coef);
-                let b = match intercept {
-                    serde_json::Value::Array(arr) => arr.first().and_then(|v| v.as_f64()).unwrap_or(0.0),
-                    serde_json::Value::Number(n) => n.as_f64().unwrap_or(0.0),
-                    _ => 0.0,
-                };
-                let mut z = b;
-                for (j, wj) in w.iter().enumerate() {
-                    z += wj * x.get(j).copied().unwrap_or(0.0);
-                }
-                let p1 = 1.0 / (1.0 + (-z).exp());
-                vec![1.0 - p1, p1]
-            } else {
-                let intercepts: Vec<f64> = match intercept {
-                    serde_json::Value::Array(arr) => arr.iter().filter_map(|v| v.as_f64()).collect(),
-                    serde_json::Value::Number(n) => vec![n.as_f64().unwrap_or(0.0)],
-                    _ => vec![0.0; n_classes],
-                };
-                let coef_rows = coef.as_array().cloned().unwrap_or_default();
-                let logits: Vec<f64> = intercepts
-                    .iter()
-                    .enumerate()
-                    .map(|(c, b)| {
-                        let mut z = *b;
-                        let w = coef_rows.get(c).map(parse_coef_row).unwrap_or_default();
-                        for (j, wj) in w.iter().enumerate() {
-                            z += wj * x.get(j).copied().unwrap_or(0.0);
-                        }
-                        z
-                    })
-                    .collect();
-                softmax(&logits)
-            }
-        }
-        "random_forest" => {
-            if model.trees.is_empty() {
-                return Err(DomainError::SupervisedModel("Random forest model has no trees.".into()));
-            }
-            let all: Vec<Vec<f64>> = model
-                .trees
-                .iter()
-                .map(|tree| tree_predict_proba(tree, &x, n_classes))
-                .collect();
-            mean_proba(&all, n_classes)
-        }
-        "gradient_boosting" => {
-            let estimators = if !model.estimators.is_empty() {
-                model.estimators.clone()
-            } else {
-                model
-                    .trees
-                    .iter()
-                    .map(|t| serde_json::to_value(t).unwrap_or(serde_json::Value::Null))
-                    .collect()
-            };
-            if estimators.is_empty() {
-                return Err(DomainError::SupervisedModel(
-                    "Gradient boosting model has no estimators.".into(),
-                ));
-            }
-            let learning_rate = model.learning_rate.or(model.learning_rate_snake).unwrap_or(0.1);
-            let mut raw = model
-                .init_score
-                .clone()
-                .or(model.init_score_snake.clone())
-                .unwrap_or_else(|| vec![0.0; n_classes]);
-            if raw.len() < n_classes {
-                raw.resize(n_classes, 0.0);
-            }
-            for round in &estimators {
-                let per_class: Vec<TreeTable> = if let Some(arr) = round.as_array() {
-                    arr.iter()
-                        .filter_map(|v| serde_json::from_value::<TreeTable>(v.clone()).ok())
-                        .collect()
-                } else {
-                    serde_json::from_value::<TreeTable>(round.clone())
-                        .ok()
-                        .into_iter()
-                        .collect()
-                };
-                for (c, tree) in per_class.iter().enumerate().take(n_classes) {
-                    raw[c] += learning_rate * regression_leaf_value(tree, &x);
-                }
-            }
-            softmax(&raw)
-        }
-        other => {
-            return Err(DomainError::SupervisedModel(format!(
-                "Unsupported modelType \"{other}\"."
-            )));
-        }
-    };
+fn intercept_scalar(intercept: &serde_json::Value) -> f64 {
+    match intercept {
+        serde_json::Value::Array(arr) => arr.first().and_then(|v| v.as_f64()).unwrap_or(0.0),
+        serde_json::Value::Number(n) => n.as_f64().unwrap_or(0.0),
+        _ => 0.0,
+    }
+}
 
-    let index = argmax(&proba);
-    Ok(SupervisedInference {
+fn binary_logit(weights: &[f64], bias: f64, x: &[f64]) -> Vec<f64> {
+    let mut z = bias;
+    for (j, wj) in weights.iter().enumerate() {
+        z += wj * x.get(j).copied().unwrap_or(0.0);
+    }
+    let p1 = 1.0 / (1.0 + (-z).exp());
+    vec![1.0 - p1, p1]
+}
+
+fn logistic_binary(coef: &serde_json::Value, intercept: &serde_json::Value, x: &[f64]) -> Vec<f64> {
+    let w = if coef
+        .as_array()
+        .is_some_and(|a| a.first().map(serde_json::Value::is_array).unwrap_or(false))
+    {
+        coef.as_array()
+            .and_then(|rows| rows.first())
+            .map(parse_coef_row)
+            .unwrap_or_default()
+    } else {
+        parse_coef_row(coef)
+    };
+    binary_logit(&w, intercept_scalar(intercept), x)
+}
+
+fn logistic_multiclass(
+    coef: &serde_json::Value,
+    intercept: &serde_json::Value,
+    x: &[f64],
+    n_classes: usize,
+) -> Vec<f64> {
+    let intercepts: Vec<f64> = match intercept {
+        serde_json::Value::Array(arr) => arr.iter().filter_map(|v| v.as_f64()).collect(),
+        serde_json::Value::Number(n) => vec![n.as_f64().unwrap_or(0.0)],
+        _ => vec![0.0; n_classes],
+    };
+    let coef_rows = coef.as_array().cloned().unwrap_or_default();
+    let logits: Vec<f64> = intercepts
+        .iter()
+        .enumerate()
+        .map(|(c, b)| {
+            let mut z = *b;
+            let w = coef_rows.get(c).map(parse_coef_row).unwrap_or_default();
+            for (j, wj) in w.iter().enumerate() {
+                z += wj * x.get(j).copied().unwrap_or(0.0);
+            }
+            z
+        })
+        .collect();
+    softmax(&logits)
+}
+
+fn infer_logistic(model: &SupervisedModel, x: &[f64], n_classes: usize) -> Result<Vec<f64>, DomainError> {
+    let coef = model
+        .coef
+        .as_ref()
+        .ok_or_else(|| DomainError::SupervisedModel("logistic_regression model is missing coef.".into()))?;
+    let intercept = model
+        .intercept
+        .as_ref()
+        .ok_or_else(|| DomainError::SupervisedModel("logistic_regression model is missing intercept.".into()))?;
+    let binary_1d = n_classes == 2
+        && coef
+            .as_array()
+            .is_some_and(|a| a.first().map(serde_json::Value::is_number).unwrap_or(false));
+    if binary_1d || (n_classes == 2 && coef.as_array().is_some_and(|a| !a.is_empty() && a[0].is_number())) {
+        return Ok(logistic_binary(coef, intercept, x));
+    }
+    Ok(logistic_multiclass(coef, intercept, x, n_classes))
+}
+
+fn infer_forest(model: &SupervisedModel, x: &[f64], n_classes: usize) -> Result<Vec<f64>, DomainError> {
+    if model.trees.is_empty() {
+        return Err(DomainError::SupervisedModel("Random forest model has no trees.".into()));
+    }
+    let all: Vec<Vec<f64>> = model
+        .trees
+        .iter()
+        .map(|tree| tree_predict_proba(tree, x, n_classes))
+        .collect();
+    Ok(mean_proba(&all, n_classes))
+}
+
+fn boosting_estimators(model: &SupervisedModel) -> Vec<serde_json::Value> {
+    if !model.estimators.is_empty() {
+        model.estimators.clone()
+    } else {
+        model
+            .trees
+            .iter()
+            .map(|t| serde_json::to_value(t).unwrap_or(serde_json::Value::Null))
+            .collect()
+    }
+}
+
+fn infer_boosting(model: &SupervisedModel, x: &[f64], n_classes: usize) -> Result<Vec<f64>, DomainError> {
+    let estimators = boosting_estimators(model);
+    if estimators.is_empty() {
+        return Err(DomainError::SupervisedModel(
+            "Gradient boosting model has no estimators.".into(),
+        ));
+    }
+    let learning_rate = model.learning_rate.or(model.learning_rate_snake).unwrap_or(0.1);
+    let mut raw = model
+        .init_score
+        .clone()
+        .or(model.init_score_snake.clone())
+        .unwrap_or_else(|| vec![0.0; n_classes]);
+    if raw.len() < n_classes {
+        raw.resize(n_classes, 0.0);
+    }
+    for round in &estimators {
+        let per_class: Vec<TreeTable> = if let Some(arr) = round.as_array() {
+            arr.iter()
+                .filter_map(|v| serde_json::from_value::<TreeTable>(v.clone()).ok())
+                .collect()
+        } else {
+            serde_json::from_value::<TreeTable>(round.clone())
+                .ok()
+                .into_iter()
+                .collect()
+        };
+        for (c, tree) in per_class.iter().enumerate().take(n_classes) {
+            raw[c] += learning_rate * regression_leaf_value(tree, x);
+        }
+    }
+    Ok(softmax(&raw))
+}
+
+fn inference_from_proba(model: &SupervisedModel, proba: &[f64]) -> SupervisedInference {
+    let index = argmax(proba);
+    SupervisedInference {
         label: model.classes.get(index).cloned().unwrap_or_default(),
         confidence: proba.get(index).copied().unwrap_or(0.0),
         probabilities: model
@@ -392,7 +406,26 @@ pub fn infer_supervised(
             })
             .collect(),
         source: "supervised-json".into(),
-        model_type: type_name.to_string(),
+        model_type: model.model_type.clone(),
         disclaimer: "Prediction from a user-loaded supervised model trained on labeled lab cohorts. Validity depends on that training set — not a clinical diagnosis.".into(),
-    })
+    }
+}
+
+pub fn infer_supervised(
+    model: &SupervisedModel,
+    features: &CircadianFeatures,
+) -> Result<SupervisedInference, DomainError> {
+    let x = vector_from_features(&model.feature_names, features);
+    let n_classes = model.classes.len();
+    let proba = match model.model_type.as_str() {
+        "logistic_regression" => infer_logistic(model, &x, n_classes)?,
+        "random_forest" => infer_forest(model, &x, n_classes)?,
+        "gradient_boosting" => infer_boosting(model, &x, n_classes)?,
+        other => {
+            return Err(DomainError::SupervisedModel(format!(
+                "Unsupported modelType \"{other}\"."
+            )));
+        }
+    };
+    Ok(inference_from_proba(model, &proba))
 }

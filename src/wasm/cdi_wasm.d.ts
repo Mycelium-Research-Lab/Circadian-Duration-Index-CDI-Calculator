@@ -1,3 +1,9 @@
+/**
+ * Purpose:         Declare the wasm-bindgen exports used by the browser engine.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Export names stay aligned with cdi-wasm.
+ * Failure Modes:   A missing declaration fails typecheck. Runtime stays offline.
+ */
 /* tslint:disable */
 /* eslint-disable */
 export function version(): string;

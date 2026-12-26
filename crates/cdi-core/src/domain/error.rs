@@ -1,3 +1,8 @@
+// Purpose:         Define DomainError variants and operator-facing messages.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Messages stay stable for CLI, WASM, and UI banners.
+// Failure Modes:   Unknown failures still convert to a DomainError. No panic is required.
+// Bounded Context: Scoring
 use thiserror::Error;
 
 use super::constants::{CIRCADIAN_PERIOD_MAX_HOURS, CIRCADIAN_PERIOD_MIN_HOURS};

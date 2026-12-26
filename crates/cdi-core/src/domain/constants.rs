@@ -1,3 +1,8 @@
+// Purpose:         Hold locked scoring constants for thresholds, periods, and schema version.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Default Strong and Moderate stay 0.33 and 0.66.
+// Failure Modes:   Callers must not override these constants at runtime.
+// Bounded Context: Scoring
 //! Circadian Duration Index domain constants (Richardson et al., 2023).
 
 pub const DEFAULT_STRONG_THRESHOLD: f64 = 0.33;

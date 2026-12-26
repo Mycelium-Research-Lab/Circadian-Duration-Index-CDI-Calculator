@@ -1,3 +1,8 @@
+// Purpose:         Reproduce JavaScript rounding, modulo, and integer multiply for v4 parity.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      js_round and js_mod match the locked golden fixtures.
+// Failure Modes:   Non-finite inputs stay non-finite. Callers must reject them before scoring.
+// Bounded Context: Scoring
 //! JavaScript-compatible numeric helpers so Rust matches v3.3.0 bit-for-bit
 //! on rounding, remainder, and the Mulberry32 PRNG (`Math.imul`).
 

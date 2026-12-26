@@ -1,3 +1,8 @@
+// Purpose:         Compute circular 95 percent CDI, onset, and hourly bins.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      v4 CDI math and consolidation cutoffs stay locked.
+// Failure Modes:   Empty or zero-activity series return None. No CDI is invented.
+// Bounded Context: Scoring
 //! Circular Circadian Duration Index (paper Algorithms 1–2 / v3.3.0 calculator).
 //!
 //! `CDI = (minimum consecutive bins to reach 95% of filtered activity) / N`
@@ -185,6 +190,31 @@ fn classify_consolidation(cdi: f64, strong_threshold: f64, moderate_threshold: f
     }
 }
 
+fn hourly_bins(
+    normalized: &[f64],
+    optimal_start: usize,
+    min_bins: usize,
+    total_activity: f64,
+    resolution: u32,
+) -> Vec<HourlyBin> {
+    let n = normalized.len();
+    let mut hourly_data = Vec::with_capacity(n);
+    let mut cum_sum = 0.0;
+    for (i, &activity) in normalized.iter().enumerate().take(n) {
+        let hour = ((i as f64 * f64::from(resolution)) / 60.0) % 24.0;
+        let in_cdi_window = is_bin_in_window(i, optimal_start, min_bins, n);
+        cum_sum += activity;
+        hourly_data.push(HourlyBin {
+            bin: i,
+            hour: js_round(hour) as i32,
+            activity,
+            in_cdi_window,
+            cumulative_percent: (cum_sum / total_activity) * 100.0,
+        });
+    }
+    hourly_data
+}
+
 pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiResult> {
     if activity_data.is_empty() {
         return None;
@@ -208,8 +238,28 @@ pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiRe
         )
     };
 
-    let consistent_start_bin = find_consistent_activity_start(&normalized, 0.1);
-    let search = circular_cdi_search(&filtered, target95);
+    assemble_cdi_result(
+        &normalized,
+        &filtered,
+        total_activity,
+        filter_threshold,
+        filter_total,
+        target95,
+        options,
+    )
+}
+
+fn assemble_cdi_result(
+    normalized: &[f64],
+    filtered: &[f64],
+    total_activity: f64,
+    filter_threshold: f64,
+    filter_total: f64,
+    target95: f64,
+    options: CdiOptions,
+) -> Option<CdiResult> {
+    let consistent_start_bin = find_consistent_activity_start(normalized, 0.1);
+    let search = circular_cdi_search(filtered, target95);
     let n = normalized.len();
     let cdi = search.min_bins as f64 / n as f64;
     let start_time = (search.optimal_start as f64 * f64::from(options.resolution)) / 60.0;
@@ -217,29 +267,19 @@ pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiRe
     let start_clock = start_time % 24.0;
     let end_clock = end_time % 24.0;
     let consolidation = classify_consolidation(cdi, options.strong_threshold, options.moderate_threshold);
-
-    let mut hourly_data = Vec::with_capacity(n);
-    let mut cum_sum = 0.0;
-    for (i, &activity) in normalized.iter().enumerate() {
-        let hour = ((i as f64 * f64::from(options.resolution)) / 60.0) % 24.0;
-        let in_cdi_window = is_bin_in_window(i, search.optimal_start, search.min_bins, n);
-        cum_sum += activity;
-        hourly_data.push(HourlyBin {
-            bin: i,
-            hour: js_round(hour) as i32,
-            activity,
-            in_cdi_window,
-            cumulative_percent: (cum_sum / total_activity) * 100.0,
-        });
-    }
-
+    let hourly_data = hourly_bins(
+        normalized,
+        search.optimal_start,
+        search.min_bins,
+        total_activity,
+        options.resolution,
+    );
     let duration = end_clock - start_clock
         + if end_clock < start_clock {
             options.period_hours
         } else {
             0.0
         };
-
     Some(CdiResult {
         cdi,
         total_activity,
@@ -252,13 +292,7 @@ pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiRe
         hourly_data,
         period_hours: options.period_hours,
         consistent_start_bin,
-        time_range95_percent: TimeRange95 {
-            start_time: start_clock,
-            end_time: end_clock,
-            start_time_formatted: format_clock_time(start_clock),
-            end_time_formatted: format_clock_time(end_clock),
-            duration,
-        },
+        time_range95_percent: time_range(start_clock, end_clock, duration),
         thresholds: ThresholdsOut {
             strong: options.strong_threshold,
             moderate: options.moderate_threshold,
@@ -270,4 +304,14 @@ pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiRe
             target95,
         },
     })
+}
+
+fn time_range(start_clock: f64, end_clock: f64, duration: f64) -> TimeRange95 {
+    TimeRange95 {
+        start_time: start_clock,
+        end_time: end_clock,
+        start_time_formatted: format_clock_time(start_clock),
+        end_time_formatted: format_clock_time(end_clock),
+        duration,
+    }
 }

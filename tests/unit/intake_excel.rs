@@ -1,3 +1,7 @@
+// Purpose:         Lock ClockLab, wide, long-form, and sheet-per-subject workbook intake.
+// Requirement IDs: REQ-EXCEL, REQ-GOLDEN
+// Invariants:      Single-mode workbooks score the first subject only when requested.
+// Failure Modes:   A layout rejection or CDI mismatch fails the test.
 use cdi_core::{analyze_activity, parse_activity_input, parse_workbook, AnalyzeRequest, ParseWorkbookRequest};
 use rust_xlsxwriter::Workbook;
 

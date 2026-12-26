@@ -1,3 +1,8 @@
+// Purpose:         Re-export feature types and build CSV or JSON feature exports.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Export rows keep schema v1 column order.
+// Failure Modes:   A missing aggregate still emits per-day rows. No network is used.
+// Bounded Context: ML
 //! Public ML feature façade. Schema lives in `feature_schema`, extraction in `feature_extract`.
 
 use serde::{Deserialize, Serialize};

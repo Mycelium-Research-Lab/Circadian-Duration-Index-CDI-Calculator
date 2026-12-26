@@ -1,3 +1,7 @@
+// Purpose:         Export typed analysis, intake, and report commands.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Hosts call the same request and response types.
+// Failure Modes:   Invalid requests return DomainError. No host-specific scoring lives here.
 //! Application façade: typed commands consumed by Tauri IPC and the WASM fallback.
 
 mod csv;

@@ -1,3 +1,8 @@
+// Purpose:         Compute the per-day hour shift from tau minus 24 hours.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Auto shift uses the effective period. Manual shift uses the request value.
+// Failure Modes:   Non-finite periods fall back to a zero shift. Scoring still uses the locked CDI path.
+// Bounded Context: Scoring
 //! Free-running phase shift: Δφ = τ − 24 h (paper §4.4).
 
 use super::constants::STANDARD_PERIOD_HOURS;

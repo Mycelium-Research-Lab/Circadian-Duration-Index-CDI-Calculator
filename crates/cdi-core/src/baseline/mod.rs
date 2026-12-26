@@ -1,3 +1,8 @@
+// Purpose:         Store one baseline record and compare a later score against it.
+// Requirement IDs: REQ-BASELINE
+// Invariants:      Only schemaVersion 1 is valid. Drift uses CDI and period deltas.
+// Failure Modes:   Corrupt JSON or a settings mismatch fails closed or is labeled.
+// Bounded Context: Baseline
 //! Baseline serialize, deserialize, and compare. No disk I/O.
 
 use serde::{Deserialize, Serialize};

@@ -1,3 +1,7 @@
+// Purpose:         Lock baseline schema round-trip, drift rules, and settings mismatch.
+// Requirement IDs: REQ-BASELINE
+// Invariants:      Only schemaVersion 1 is accepted. Drift uses the locked CDI delta.
+// Failure Modes:   Corrupt JSON or the wrong schema fails the assertion.
 use cdi_core::{
     analyze_activity, baseline_from_result, compare_baseline, parse_baseline_json, AnalyzeRequest,
     BaselineFromResultRequest, BaselineSettings, CompareBaselineRequest,

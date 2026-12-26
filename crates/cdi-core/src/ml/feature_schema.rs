@@ -1,3 +1,8 @@
+// Purpose:         Define CircadianFeatures, export rows, and schema metadata.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Schema version stays 1.0. Feature names stay the locked list.
+// Failure Modes:   Serialization uses camelCase. Missing optional metrics stay nullable.
+// Bounded Context: ML
 //! Feature schema v1.0 names, descriptions, and extracted-feature types.
 
 use serde::{Deserialize, Serialize};

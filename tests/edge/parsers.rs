@@ -1,3 +1,7 @@
+// Purpose:         Exercise CSV, workbook, and baseline parsers with hostile bytes.
+// Requirement IDs: REQ-EXCEL, REQ-GOLDEN
+// Invariants:      Parsers must not panic. Edge coverage stays on the stable toolchain.
+// Failure Modes:   A panic or unexpected success on corrupt input fails the test.
 //! Boundary and malformed inputs for untrusted parsers.
 
 use cdi_core::{parse_activity_input, parse_baseline_json, parse_workbook, ParseWorkbookRequest};

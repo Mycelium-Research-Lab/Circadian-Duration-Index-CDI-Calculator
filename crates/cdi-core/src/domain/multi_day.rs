@@ -1,3 +1,8 @@
+// Purpose:         Split, average, and optionally phase-shift multi-day activity.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Day count and bin length must divide the series. Phase shift uses integer bin rotation.
+// Failure Modes:   A length mismatch returns DomainError. Empty days fail closed.
+// Bounded Context: Scoring
 //! Multi-day averaging and period-lengthening alignment (paper §4.5).
 
 use super::error::DomainError;

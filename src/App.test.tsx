@@ -1,3 +1,9 @@
+/**
+ * Purpose:         Lock CDI Results chrome, threshold controls, and setting-help behavior.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Visible labels stay on the V5 glossary. Sample CDI display stays 0.708 in the mocked engine.
+ * Failure Modes:   A missing label or control fails the test. Production scoring is not changed here.
+ */
 import type { Mock } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

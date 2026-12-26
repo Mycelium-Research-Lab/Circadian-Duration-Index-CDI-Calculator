@@ -1,3 +1,9 @@
+/**
+ * Purpose:         Lock chart hover tooltips for hourly bars and the cumulative curve.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Tooltip copy stays Inside 95% window and Reached 95% threshold.
+ * Failure Modes:   A missing tooltip or wrong label fails the test.
+ */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ActivityBars, CumulativeChart } from './charts';

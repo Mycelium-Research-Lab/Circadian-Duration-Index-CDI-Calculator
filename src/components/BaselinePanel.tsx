@@ -1,8 +1,8 @@
 /**
- * Purpose:         BaselinePanel UI module for CDI Calculator V5.
+ * Purpose:         Show the stored baseline and export, import, or clear actions.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Only one baseline is active. Labels stay Set Baseline and Baseline comparison.
+ * Failure Modes:   A rejected import leaves scoring available. Clear requires confirmation.
  */
 import { useRef } from 'react';
 import type { BaselineRecord } from '../engine/types';

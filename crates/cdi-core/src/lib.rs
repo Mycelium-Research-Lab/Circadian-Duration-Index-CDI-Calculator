@@ -1,3 +1,10 @@
+#![deny(warnings)]
+// Purpose:         Expose the cdi-core engine used by CLI, WASM, and Tauri.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Domain scoring stays independent of UI and host adapters.
+// Failure Modes:   Public commands return Result. Hosts map errors to banners or exit codes.
+#![forbid(unsafe_code)]
+
 //! Circadian Duration Index domain engine.
 //!
 //! Layering follows Domain-Driven Design:

@@ -1,3 +1,10 @@
+#![deny(warnings)]
+// Purpose:         Expose cdi-core analysis commands to the browser WASM fallback.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      WASM scoring matches CLI and desktop results. The module stays offline.
+// Failure Modes:   Engine errors return as strings. Invalid JSON fails closed.
+#![deny(unsafe_code)]
+
 //! Browser fallback: the same `cdi-core` engine compiled to WebAssembly.
 
 use cdi_core::{

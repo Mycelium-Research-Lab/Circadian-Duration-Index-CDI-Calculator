@@ -1,3 +1,7 @@
+// Purpose:         Parse CSV and manual activity text into a finite bin series.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Sample CSV stays the locked 3-day recording. Detection uses the parsed length.
+// Failure Modes:   Empty, oversized, or non-numeric input returns DomainError.
 //! CSV / manual activity parsers matching v3.3.0 `CDICalculator.js`.
 
 use serde::{Deserialize, Serialize};
@@ -86,12 +90,17 @@ pub fn parse_csv(csv_text: &str) -> Vec<f64> {
     }
 }
 
+const MAX_ACTIVITY_BINS: usize = 1_000_000;
+
 pub fn parse_activity_input(text: &str, kind: &str) -> Result<ParsedActivity, DomainError> {
     let activity = if kind.eq_ignore_ascii_case("csv") {
         parse_csv(text)
     } else {
         parse_manual_data(text)
     };
+    if activity.len() > MAX_ACTIVITY_BINS {
+        return Err(DomainError::invalid("activity series exceeds the parser bound"));
+    }
     if activity.is_empty() {
         return Err(DomainError::invalid("Please provide valid activity data"));
     }

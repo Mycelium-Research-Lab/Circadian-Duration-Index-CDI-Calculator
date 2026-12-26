@@ -1,3 +1,7 @@
+// Purpose:         Provide the seeded Mulberry32 generator used by ML modules.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Seed 42 stays the default. The same seed yields the same sequence.
+// Failure Modes:   A zero seed is still accepted. Callers own the generator state.
 //! Seeded PRNG (Mulberry32) matching `src/ml/prng.js` for Isolation Forest / k-means.
 
 use crate::domain::{js_imul, js_ushr};

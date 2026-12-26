@@ -1,8 +1,8 @@
 /**
- * Purpose:         index UI module for CDI Calculator V5.
+ * Purpose:         Load Tauri IPC or WASM and expose typed engine commands to the UI.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Browser scoring uses WASM. Desktop scoring uses Tauri. Labels stay unchanged.
+ * Failure Modes:   A missing host or parse error throws to the session banner.
  */
 /**
  * Engine adapter: Tauri IPC inside the desktop .exe, WASM in a standard browser.

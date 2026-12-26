@@ -1,3 +1,7 @@
+// Purpose:         Lock cohort scoring against single-subject CDI for the same settings.
+// Requirement IDs: REQ-COHORT
+// Invariants:      Every skipped subject fails the cohort when none remain.
+// Failure Modes:   A CDI mismatch or unexpected skip fails the test.
 use cdi_core::intake::{CohortSubject, SkipRecord};
 use cdi_core::{
     analyze_activity, parse_activity_input, score_cohort, AnalyzeRequest, CohortSettings, ScoreCohortRequest,
