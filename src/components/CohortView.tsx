@@ -1,0 +1,59 @@
+import type { CohortResult } from '../engine/types';
+import { fmtNum } from '../lib/format';
+
+export function CohortView({
+  cohort,
+  onOpenRow,
+}: {
+  cohort: CohortResult | null;
+  onOpenRow: (subjectId: string) => void;
+}) {
+  if (!cohort) {
+    return (
+      <section role="tabpanel" aria-label="Cohort">
+        <div className="workspace">
+          <h1>Cohort</h1>
+          <p className="sub">Load a cohort workbook or recording files, then calculate. Empty cohort: choose files and score every subject with the same thresholds.</p>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section role="tabpanel" aria-label="Cohort">
+      <div className="workspace">
+        <h1>Cohort</h1>
+        <p className="sub">Each row uses the same Strong and Moderate thresholds. Open a row to inspect Results and ML.</p>
+        <table>
+          <caption>Cohort scores</caption>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th className="r">CDI</th>
+              <th className="r">Period h</th>
+              <th>Consolidation</th>
+              <th>Drift</th>
+              <th>Open</th>
+            </tr>
+          </thead>
+          <tbody>
+            {cohort.rows.map((row) => (
+              <tr key={row.subjectId}>
+                <td>{row.subjectId}</td>
+                <td className="r">{fmtNum(row.cdi)}</td>
+                <td className="r">{fmtNum(row.periodHours, 1)}</td>
+                <td>{row.consolidation}</td>
+                <td>{row.drift ? 'Drift' : '-'}</td>
+                <td>
+                  <button className="btn btn-sm" type="button" onClick={() => onOpenRow(row.subjectId)}>Open</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {cohort.skipped.length > 0 && (
+          <p className="hint">Skipped: {cohort.skipped.map((s) => `${s.subjectId} (${s.reason})`).join(', ')}</p>
+        )}
+      </div>
+    </section>
+  );
+}

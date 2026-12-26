@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { ActivityBars, CumulativeChart } from './charts.jsx';
+import { ActivityBars, CumulativeChart } from './charts';
 import './styles/mycelium.css';
 
 const hourly = Array.from({ length: 24 }, (_, h) => ({

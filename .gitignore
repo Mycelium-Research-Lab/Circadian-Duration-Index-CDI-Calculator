@@ -14,6 +14,7 @@ src-tauri/gen/
 
 src/wasm/*
 !src/wasm/.gitkeep
+!src/wasm/cdi_wasm.d.ts
 
 .env
 .env.local

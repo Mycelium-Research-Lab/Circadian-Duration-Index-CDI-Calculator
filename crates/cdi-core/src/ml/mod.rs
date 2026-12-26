@@ -3,6 +3,8 @@
 mod analyze;
 mod artifact;
 mod clustering;
+mod feature_extract;
+mod feature_schema;
 mod features;
 mod longitudinal;
 mod pattern;

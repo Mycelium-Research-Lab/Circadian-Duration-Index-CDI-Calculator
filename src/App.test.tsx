@@ -1,10 +1,11 @@
+import type { Mock } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import App from './App.jsx';
-import { analyzeActivity } from './engine/index.js';
+import App from './App';
+import { analyzeActivity } from './engine';
 import './styles/mycelium.css';
 
 const defaultResponse = {
@@ -49,7 +50,7 @@ const defaultResponse = {
   },
 };
 
-vi.mock('./engine/index.js', () => ({
+vi.mock('./engine', () => ({
   APP_VERSION: '4.0.1',
   engineMode: () => 'wasm',
   analyzeActivity: vi.fn(),
@@ -75,8 +76,8 @@ describe('packaging and pages base', () => {
 
 describe('Mycelium UI interpretation card', () => {
   beforeEach(() => {
-    analyzeActivity.mockReset();
-    analyzeActivity.mockResolvedValue(defaultResponse);
+    (analyzeActivity as unknown as Mock).mockReset();
+    (analyzeActivity as unknown as Mock).mockResolvedValue(defaultResponse);
   });
 
   it('renders the locked 4-column CDI Interpretation grid', async () => {
@@ -207,7 +208,7 @@ describe('Mycelium UI interpretation card', () => {
   });
 
   it('auto-enables phase shift for a high-confidence non-24h period', async () => {
-    analyzeActivity.mockResolvedValue({
+    (analyzeActivity as unknown as Mock).mockResolvedValue({
       ...defaultResponse,
       periodHours: 25,
       periodMode: 'auto-applied',

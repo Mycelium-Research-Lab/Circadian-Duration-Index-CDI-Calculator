@@ -1,16 +1,21 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import type { HourlyBin } from './engine/types';
+
+type TooltipPos = { x: number; y: number; flipX: boolean; flipY: boolean };
+type HoverState = TooltipPos & { index: number };
+type DailyPoint = { dayNumber?: number; cdi: number };
 
 const NS = 'http://www.w3.org/2000/svg';
-const EMPTY_HOURLY = [];
+const EMPTY_HOURLY: HourlyBin[] = [];
 
-function el(name, attrs, text) {
+function el(name: string, attrs: Record<string, string | number>, text?: string) {
   const n = document.createElementNS(NS, name);
   Object.entries(attrs).forEach(([k, v]) => n.setAttribute(k, String(v)));
   if (text != null) n.textContent = text;
   return n;
 }
 
-function cssVar(name) {
+function cssVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
 
@@ -29,23 +34,23 @@ function useThemeToken() {
   return token;
 }
 
-function fmtCount(v) {
+function fmtCount(v: unknown) {
   const n = Number(v);
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   return Number.isInteger(n) ? String(n) : n.toFixed(1);
 }
 
-function fmtPct(v) {
+function fmtPct(v: unknown) {
   const n = Number(v);
-  if (!Number.isFinite(n)) return '—';
+  if (!Number.isFinite(n)) return '-';
   return `${n.toFixed(1)}%`;
 }
 
-function hourLabel(hour) {
+function hourLabel(hour: unknown) {
   return `${String(Number(hour) || 0).padStart(2, '0')}:00`;
 }
 
-function onsetIndex(data, onsetLabel) {
+function onsetIndex(data: HourlyBin[], onsetLabel?: string) {
   if (onsetLabel) {
     const hour = Number.parseInt(String(onsetLabel).split(':')[0], 10);
     if (Number.isFinite(hour)) {
@@ -56,7 +61,7 @@ function onsetIndex(data, onsetLabel) {
   return data.findIndex((d) => d.inCDIWindow);
 }
 
-function svgLocalPoint(svg, event) {
+function svgLocalPoint(svg: SVGSVGElement, event: MouseEvent) {
   const ctm = typeof svg.getScreenCTM === 'function' ? svg.getScreenCTM() : null;
   if (ctm && typeof svg.createSVGPoint === 'function') {
     const pt = svg.createSVGPoint();
@@ -75,7 +80,7 @@ function svgLocalPoint(svg, event) {
   };
 }
 
-function tooltipStyle(pos) {
+function tooltipStyle(pos: TooltipPos | null) {
   if (!pos) return undefined;
   const tx = pos.flipX ? '-100%' : '0';
   const ty = pos.flipY ? '8px' : 'calc(-100% - 8px)';
@@ -86,7 +91,7 @@ function tooltipStyle(pos) {
   };
 }
 
-function placeTooltip(wrap, clientX, clientY) {
+function placeTooltip(wrap: HTMLElement, clientX: number, clientY: number): TooltipPos {
   const r = wrap.getBoundingClientRect();
   const x = clientX - r.left;
   const y = clientY - r.top;
@@ -98,7 +103,7 @@ function placeTooltip(wrap, clientX, clientY) {
   };
 }
 
-function ChartTooltip({ id, pos, children }) {
+function ChartTooltip({ id, pos, children }: { id: string; pos: TooltipPos | null; children: ReactNode }) {
   if (!pos) return null;
   return (
     <div
@@ -112,10 +117,10 @@ function ChartTooltip({ id, pos, children }) {
   );
 }
 
-export function ActivityBars({ hourly, onsetLabel }) {
-  const wrapRef = useRef(null);
-  const svgRef = useRef(null);
-  const [hover, setHover] = useState(null);
+export function ActivityBars({ hourly, onsetLabel }: { hourly?: HourlyBin[] | null; onsetLabel?: string }) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [hover, setHover] = useState<HoverState | null>(null);
   const theme = useThemeToken();
   const data = hourly || EMPTY_HOURLY;
   const hoverIdx = hover?.index ?? -1;
@@ -135,7 +140,7 @@ export function ActivityBars({ hourly, onsetLabel }) {
     const ph = H - T - B;
     const maxY = Math.max(80, ...data.map((d) => d.activity), 1);
     const niceMax = Math.ceil(maxY / 20) * 20 || 80;
-    const y = (v) => T + ph - (v / niceMax) * ph;
+    const y = (v: number) => T + ph - (v / niceMax) * ph;
     for (let v = 0; v <= niceMax; v += niceMax / 4) {
       svg.appendChild(el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: cssVar('--grid'), 'stroke-width': 1 }));
       svg.appendChild(el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: cssVar('--ink-muted') }, String(Math.round(v))));
@@ -195,7 +200,7 @@ export function ActivityBars({ hourly, onsetLabel }) {
     }, 'Activity (counts)'));
   }, [data, onsetLabel, hoverIdx, theme]);
 
-  const onMove = (event) => {
+  const onMove = (event: MouseEvent<HTMLDivElement>) => {
     const svg = svgRef.current;
     const wrap = wrapRef.current;
     if (!svg || !wrap || !data.length) return;
@@ -246,10 +251,10 @@ export function ActivityBars({ hourly, onsetLabel }) {
   );
 }
 
-export function CumulativeChart({ hourly }) {
-  const wrapRef = useRef(null);
-  const svgRef = useRef(null);
-  const [hover, setHover] = useState(null);
+export function CumulativeChart({ hourly }: { hourly?: HourlyBin[] | null }) {
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [hover, setHover] = useState<HoverState | null>(null);
   const theme = useThemeToken();
   const data = hourly || EMPTY_HOURLY;
   const hoverIdx = hover?.index ?? -1;
@@ -268,8 +273,8 @@ export function CumulativeChart({ hourly }) {
     const pw = W - L - R;
     const ph = H - T - B;
     const last = Math.max(data.length - 1, 1);
-    const x = (i) => L + (i / last) * pw;
-    const y = (v) => T + ph - (v / 100) * ph;
+    const x = (i: number) => L + (i / last) * pw;
+    const y = (v: number) => T + ph - (v / 100) * ph;
     for (let v = 0; v <= 100; v += 20) {
       svg.appendChild(el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: cssVar('--grid'), 'stroke-width': 1 }));
       svg.appendChild(el('text', { x: L - 10, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 12, fill: cssVar('--ink-muted') }, String(v)));
@@ -322,7 +327,7 @@ export function CumulativeChart({ hourly }) {
     }, 'Cumulative %'));
   }, [data, hoverIdx, theme]);
 
-  const onMove = (event) => {
+  const onMove = (event: MouseEvent<HTMLDivElement>) => {
     const svg = svgRef.current;
     const wrap = wrapRef.current;
     if (!svg || !wrap || !data.length) return;
@@ -367,8 +372,8 @@ export function CumulativeChart({ hourly }) {
   );
 }
 
-export function LongitudinalChart({ daily, strong, moderate }) {
-  const ref = useRef(null);
+export function LongitudinalChart({ daily, strong, moderate }: { daily?: DailyPoint[] | null; strong?: number; moderate?: number }) {
+  const ref = useRef<SVGSVGElement | null>(null);
   const theme = useThemeToken();
   useEffect(() => {
     const svg = ref.current;
@@ -385,8 +390,8 @@ export function LongitudinalChart({ daily, strong, moderate }) {
     const B = 44;
     const pw = W - L - R;
     const ph = H - T - B;
-    const x = (d) => L + ((d - 1) / Math.max(n - 1, 1)) * pw;
-    const y = (v) => T + ph - v * ph;
+    const x = (d: number) => L + ((d - 1) / Math.max(n - 1, 1)) * pw;
+    const y = (v: number) => T + ph - v * ph;
     for (let v = 0; v <= 1.0001; v += 0.25) {
       svg.appendChild(el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: cssVar('--grid'), 'stroke-width': 1 }));
       svg.appendChild(el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', 'font-size': 11, fill: cssVar('--ink-muted') }, v.toFixed(2)));

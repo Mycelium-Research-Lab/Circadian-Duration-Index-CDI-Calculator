@@ -1,5 +1,5 @@
 /** Monochrome 24×24 circadian wave mark (currentColor) for the command-deck header. */
-export function IconCircadian({ size = 24 }) {
+export function IconCircadian({ size = 24 }: { size?: number }) {
   return (
     <svg
       width={size}
