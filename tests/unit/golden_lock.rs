@@ -32,12 +32,44 @@ fn analyze_to_value(request: AnalyzeRequest) -> serde_json::Value {
 
 /// Windows and Linux libm can differ by 1-2 ULP on ML sin/cos features.
 /// CDI itself stays exact. 1e-12 relative is far tighter than a real algorithm change.
+fn numbers_close(x: f64, y: f64) -> bool {
+    x == y || (x - y).abs() <= 1e-12 * x.abs().max(y.abs()).max(1.0)
+}
+
+/// ML export CSV is stored as a string, so ULP drift also appears as last-digit text.
+fn csv_text_close(left: &str, right: &str) -> bool {
+    if left == right {
+        return true;
+    }
+    let left_lines: Vec<&str> = left.lines().collect();
+    let right_lines: Vec<&str> = right.lines().collect();
+    if left_lines.len() != right_lines.len() {
+        return false;
+    }
+    left_lines.iter().zip(right_lines).all(|(a, b)| {
+        let ac: Vec<&str> = a.split(',').collect();
+        let bc: Vec<&str> = b.split(',').collect();
+        ac.len() == bc.len()
+            && ac.iter().zip(bc).all(|(x, y)| {
+                if *x == y {
+                    true
+                } else {
+                    match (x.parse::<f64>(), y.parse::<f64>()) {
+                        (Ok(xf), Ok(yf)) => numbers_close(xf, yf),
+                        _ => false,
+                    }
+                }
+            })
+    })
+}
+
 fn json_close(left: &serde_json::Value, right: &serde_json::Value) -> bool {
     match (left, right) {
         (serde_json::Value::Number(a), serde_json::Value::Number(b)) => match (a.as_f64(), b.as_f64()) {
-            (Some(x), Some(y)) => x == y || (x - y).abs() <= 1e-12 * x.abs().max(y.abs()).max(1.0),
+            (Some(x), Some(y)) => numbers_close(x, y),
             _ => a == b,
         },
+        (serde_json::Value::String(a), serde_json::Value::String(b)) => csv_text_close(a, b),
         (serde_json::Value::Array(a), serde_json::Value::Array(b)) => {
             a.len() == b.len() && a.iter().zip(b).all(|(x, y)| json_close(x, y))
         }
@@ -51,7 +83,7 @@ fn json_close(left: &serde_json::Value, right: &serde_json::Value) -> bool {
 fn assert_json_close(left: &serde_json::Value, right: &serde_json::Value) {
     assert!(
         json_close(left, right),
-        "ML golden mismatch beyond 1e-12 relative tolerance"
+        "ML golden mismatch beyond 1e-12 relative tolerance, including CSV export text"
     );
 }
 
@@ -160,4 +192,28 @@ fn known_sample_cdi_sanity() {
     let current = analyze_to_value(sample_request());
     let cdi = current["cdi"]["cdi"].as_f64().expect("cdi");
     assert!((cdi - 0.7083333333333334).abs() < 1e-12);
+}
+
+#[test]
+fn ml_export_csv_text_allows_ulp_last_digits() {
+    let live = serde_json::json!({
+        "export": { "csv": "feature,value\n" }
+    });
+    let golden = serde_json::json!({
+        "export": { "csv": "feature,value\n" }
+    });
+    assert_json_close(&live, &golden);
+
+    let live_ulp = serde_json::json!({
+        "export": { "csv": "feature,value\n3.8252711533929027,0.2950951159288547\n" }
+    });
+    let golden_ulp = serde_json::json!({
+        "export": { "csv": "feature,value\n3.825271153392902,0.2950951159288545\n" }
+    });
+    assert_json_close(&live_ulp, &golden_ulp);
+
+    let live_real = serde_json::json!({
+        "export": { "csv": "feature,value\n3.83,0.30\n" }
+    });
+    assert!(!json_close(&live_real, &golden_ulp));
 }

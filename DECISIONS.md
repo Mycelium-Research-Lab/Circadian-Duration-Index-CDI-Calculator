@@ -40,3 +40,5 @@ Status: accepted
 Date: 2026-12-26
 
 `serde_json::to_value` keeps original f64 bits. Parsing a golden file reconstructs f64 from decimal text, so last-digit JSON numbers can differ by 1 ULP even when the engine is unchanged. Golden lock serializes the live result to JSON text and parses it before comparison.
+
+Windows and Linux libm can also differ by 1-2 ULP on ML sin/cos features, including last digits inside the ML CSV export string. CDI, period, and consolidation stay exact. ML golden comparison allows 1e-12 relative drift on those floats. That bound is far tighter than a real algorithm change.

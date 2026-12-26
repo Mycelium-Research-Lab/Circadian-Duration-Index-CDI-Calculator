@@ -1,6 +1,6 @@
 # TREE.md
-Generated: 2026-12-26T22:03:53.422Z
-Commit: aec6dde
+Generated: 2026-12-26T22:15:02.374Z
+Commit: 69a9536
 Refactor trigger: source files > 500 lines flagged OVERSIZE
 
 Top-level roles:
@@ -72,7 +72,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | crates/cdi-tests/src/lib.rs | 90 | 1 |  |
 | crates/cdi-wasm/Cargo.toml | 406 | 17 |  |
 | crates/cdi-wasm/src/lib.rs | 3804 | 95 |  |
-| DECISIONS.md | 1918 | 42 |  |
+| DECISIONS.md | 2213 | 44 |  |
 | demos/.gitkeep | 0 | 0 |  |
 | demos/cdi-v5-brief.json | 386 | 13 |  |
 | demos/cdi-v5-usage.html | 1330 | 27 |  |
@@ -221,7 +221,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | tests/integration/surfaces.rs | 2794 | 88 |  |
 | tests/unit/baseline.rs | 2493 | 83 |  |
 | tests/unit/domain.rs | 7405 | 231 |  |
-| tests/unit/golden_lock.rs | 6017 | 163 |  |
+| tests/unit/golden_lock.rs | 7888 | 219 |  |
 | tests/unit/intake_excel.rs | 8918 | 255 |  |
 | tests/unit/ml.rs | 14053 | 414 |  |
 | tsconfig.json | 513 | 20 |  |
