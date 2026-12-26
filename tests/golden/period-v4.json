@@ -1,0 +1,10 @@
+{
+  "detectedPeriod": {
+    "confidence": "medium",
+    "correlation": 0.4964387464387464,
+    "period": 22.0
+  },
+  "periodHours": 24.0,
+  "periodMode": "default",
+  "phaseShiftApplied": false
+}

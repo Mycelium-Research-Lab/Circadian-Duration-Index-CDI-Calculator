@@ -1,0 +1,2929 @@
+{
+  "cdi": {
+    "binsTo95Percent": 17,
+    "cdi": 0.7083333333333334,
+    "consistentStartBin": 1,
+    "consolidation": "Weak/Absent",
+    "consolidationLevel": 2,
+    "filter": {
+      "applied": true,
+      "filteredTotal": 766.6666666666666,
+      "target95": 728.3333333333333,
+      "threshold": 2.0
+    },
+    "hourlyData": [
+      {
+        "activity": 34.666666666666664,
+        "bin": 0,
+        "cumulativePercent": 4.504114335210048,
+        "hour": 0,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 51.333333333333336,
+        "bin": 1,
+        "cumulativePercent": 11.173668254655695,
+        "hour": 1,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 42.0,
+        "bin": 2,
+        "cumulativePercent": 16.630576006929406,
+        "hour": 2,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 31.333333333333332,
+        "bin": 3,
+        "cumulativePercent": 20.701602425292336,
+        "hour": 3,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 47.666666666666664,
+        "bin": 4,
+        "cumulativePercent": 26.89475963620615,
+        "hour": 4,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 26.666666666666668,
+        "bin": 5,
+        "cumulativePercent": 30.35946297098311,
+        "hour": 5,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 27.333333333333332,
+        "bin": 6,
+        "cumulativePercent": 33.9107838891295,
+        "hour": 6,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 48.666666666666664,
+        "bin": 7,
+        "cumulativePercent": 40.233867475097455,
+        "hour": 7,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 43.0,
+        "bin": 8,
+        "cumulativePercent": 45.820701602425295,
+        "hour": 8,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 56.333333333333336,
+        "bin": 9,
+        "cumulativePercent": 53.13988739714163,
+        "hour": 9,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 41.333333333333336,
+        "bin": 10,
+        "cumulativePercent": 58.510177566045904,
+        "hour": 10,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 33.666666666666664,
+        "bin": 11,
+        "cumulativePercent": 62.884365526201826,
+        "hour": 11,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 38.333333333333336,
+        "bin": 12,
+        "cumulativePercent": 67.8648765699437,
+        "hour": 12,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 15.0,
+        "bin": 13,
+        "cumulativePercent": 69.81377219575575,
+        "hour": 13,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 11.666666666666666,
+        "bin": 14,
+        "cumulativePercent": 71.32957990472066,
+        "hour": 14,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 3.0,
+        "bin": 15,
+        "cumulativePercent": 71.71935902988307,
+        "hour": 15,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 4.0,
+        "bin": 16,
+        "cumulativePercent": 72.23906453009961,
+        "hour": 16,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 5.0,
+        "bin": 17,
+        "cumulativePercent": 72.8886964053703,
+        "hour": 17,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 1.0,
+        "bin": 18,
+        "cumulativePercent": 73.01862278042442,
+        "hour": 18,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 2.0,
+        "bin": 19,
+        "cumulativePercent": 73.2784755305327,
+        "hour": 19,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 3.0,
+        "bin": 20,
+        "cumulativePercent": 73.66825465569511,
+        "hour": 20,
+        "inCDIWindow": false
+      },
+      {
+        "activity": 59.666666666666664,
+        "bin": 21,
+        "cumulativePercent": 81.42052836725856,
+        "hour": 21,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 78.0,
+        "bin": 22,
+        "cumulativePercent": 91.55478562148116,
+        "hour": 22,
+        "inCDIWindow": true
+      },
+      {
+        "activity": 65.0,
+        "bin": 23,
+        "cumulativePercent": 100.0,
+        "hour": 23,
+        "inCDIWindow": true
+      }
+    ],
+    "hoursTo95Percent": 17.0,
+    "onsetBin": 21,
+    "onsetHour": 21.0,
+    "periodHours": 24.0,
+    "thresholds": {
+      "moderate": 0.66,
+      "strong": 0.33
+    },
+    "timeRange95Percent": {
+      "duration": 17.0,
+      "endTime": 14.0,
+      "endTimeFormatted": "14:00",
+      "startTime": 21.0,
+      "startTimeFormatted": "21:00"
+    },
+    "totalActivity": 769.6666666666666
+  },
+  "detectedPeriod": {
+    "confidence": "medium",
+    "correlation": 0.4964387464387464,
+    "period": 22.0
+  },
+  "ml": {
+    "artifacts": {
+      "bins": [
+        {
+          "activity": 45.0,
+          "bin": 0,
+          "flagged": false,
+          "isolationScore": 0.4878291062456997,
+          "kind": null,
+          "madScore": -1.2263636363636363,
+          "neighborMean": 65.0,
+          "residual": -20.0,
+          "timestampHours": 0.0
+        },
+        {
+          "activity": 65.0,
+          "bin": 1,
+          "flagged": false,
+          "isolationScore": 0.45210038139630404,
+          "kind": null,
+          "madScore": 0.8891136363636364,
+          "neighborMean": 50.5,
+          "residual": 14.5,
+          "timestampHours": 1.0
+        },
+        {
+          "activity": 56.0,
+          "bin": 2,
+          "flagged": false,
+          "isolationScore": 0.4856623432292852,
+          "kind": null,
+          "madScore": -0.27593181818181817,
+          "neighborMean": 60.5,
+          "residual": -4.5,
+          "timestampHours": 2.0
+        },
+        {
+          "activity": 56.0,
+          "bin": 3,
+          "flagged": false,
+          "isolationScore": 0.47636650428798333,
+          "kind": null,
+          "madScore": 0.06131818181818182,
+          "neighborMean": 55.0,
+          "residual": 1.0,
+          "timestampHours": 3.0
+        },
+        {
+          "activity": 54.0,
+          "bin": 4,
+          "flagged": false,
+          "isolationScore": 0.45491247582532457,
+          "kind": null,
+          "madScore": 0.6131818181818182,
+          "neighborMean": 44.0,
+          "residual": 10.0,
+          "timestampHours": 4.0
+        },
+        {
+          "activity": 32.0,
+          "bin": 5,
+          "flagged": false,
+          "isolationScore": 0.46962404563880955,
+          "kind": null,
+          "madScore": -0.6745,
+          "neighborMean": 43.0,
+          "residual": -11.0,
+          "timestampHours": 5.0
+        },
+        {
+          "activity": 32.0,
+          "bin": 6,
+          "flagged": false,
+          "isolationScore": 0.49284139181420755,
+          "kind": null,
+          "madScore": -0.7358181818181818,
+          "neighborMean": 44.0,
+          "residual": -12.0,
+          "timestampHours": 6.0
+        },
+        {
+          "activity": 56.0,
+          "bin": 7,
+          "flagged": false,
+          "isolationScore": 0.450606633666886,
+          "kind": null,
+          "madScore": 1.1343863636363636,
+          "neighborMean": 37.5,
+          "residual": 18.5,
+          "timestampHours": 7.0
+        },
+        {
+          "activity": 43.0,
+          "bin": 8,
+          "flagged": false,
+          "isolationScore": 0.4839008934527299,
+          "kind": null,
+          "madScore": -1.1343863636363636,
+          "neighborMean": 61.5,
+          "residual": -18.5,
+          "timestampHours": 8.0
+        },
+        {
+          "activity": 67.0,
+          "bin": 9,
+          "flagged": false,
+          "isolationScore": 0.4515917011098166,
+          "kind": null,
+          "madScore": 1.1343863636363636,
+          "neighborMean": 48.5,
+          "residual": 18.5,
+          "timestampHours": 9.0
+        },
+        {
+          "activity": 54.0,
+          "bin": 10,
+          "flagged": false,
+          "isolationScore": 0.44443809166537296,
+          "kind": null,
+          "madScore": 0.24527272727272728,
+          "neighborMean": 50.0,
+          "residual": 4.0,
+          "timestampHours": 10.0
+        },
+        {
+          "activity": 33.0,
+          "bin": 11,
+          "flagged": false,
+          "isolationScore": 0.43984848265619536,
+          "kind": null,
+          "madScore": -1.01175,
+          "neighborMean": 49.5,
+          "residual": -16.5,
+          "timestampHours": 11.0
+        },
+        {
+          "activity": 45.0,
+          "bin": 12,
+          "flagged": false,
+          "isolationScore": 0.4200330046146247,
+          "kind": null,
+          "madScore": 0.7358181818181818,
+          "neighborMean": 33.0,
+          "residual": 12.0,
+          "timestampHours": 12.0
+        },
+        {
+          "activity": 33.0,
+          "bin": 13,
+          "flagged": false,
+          "isolationScore": 0.422618988357909,
+          "kind": null,
+          "madScore": -0.06131818181818182,
+          "neighborMean": 34.0,
+          "residual": -1.0,
+          "timestampHours": 13.0
+        },
+        {
+          "activity": 23.0,
+          "bin": 14,
+          "flagged": false,
+          "isolationScore": 0.4943670465210308,
+          "kind": null,
+          "madScore": 0.3065909090909091,
+          "neighborMean": 18.0,
+          "residual": 5.0,
+          "timestampHours": 14.0
+        },
+        {
+          "activity": 3.0,
+          "bin": 15,
+          "flagged": false,
+          "isolationScore": 0.5180775052980539,
+          "kind": null,
+          "madScore": -0.6438409090909091,
+          "neighborMean": 13.5,
+          "residual": -10.5,
+          "timestampHours": 15.0
+        },
+        {
+          "activity": 4.0,
+          "bin": 16,
+          "flagged": false,
+          "isolationScore": 0.40121342884948946,
+          "kind": null,
+          "madScore": 0.0,
+          "neighborMean": 4.0,
+          "residual": 0.0,
+          "timestampHours": 16.0
+        },
+        {
+          "activity": 5.0,
+          "bin": 17,
+          "flagged": false,
+          "isolationScore": 0.43299892282756,
+          "kind": null,
+          "madScore": 0.15329545454545454,
+          "neighborMean": 2.5,
+          "residual": 2.5,
+          "timestampHours": 17.0
+        },
+        {
+          "activity": 1.0,
+          "bin": 18,
+          "flagged": false,
+          "isolationScore": 0.4516148680869281,
+          "kind": null,
+          "madScore": -0.15329545454545454,
+          "neighborMean": 3.5,
+          "residual": -2.5,
+          "timestampHours": 18.0
+        },
+        {
+          "activity": 2.0,
+          "bin": 19,
+          "flagged": false,
+          "isolationScore": 0.4194240782886931,
+          "kind": null,
+          "madScore": 0.0,
+          "neighborMean": 2.0,
+          "residual": 0.0,
+          "timestampHours": 19.0
+        },
+        {
+          "activity": 3.0,
+          "bin": 20,
+          "flagged": false,
+          "isolationScore": 0.680399630395376,
+          "kind": null,
+          "madScore": -1.9315227272727271,
+          "neighborMean": 34.5,
+          "residual": -31.5,
+          "timestampHours": 20.0
+        },
+        {
+          "activity": 67.0,
+          "bin": 21,
+          "flagged": false,
+          "isolationScore": 0.6959778788227867,
+          "kind": null,
+          "madScore": 1.6249318181818182,
+          "neighborMean": 40.5,
+          "residual": 26.5,
+          "timestampHours": 21.0
+        },
+        {
+          "activity": 78.0,
+          "bin": 22,
+          "flagged": false,
+          "isolationScore": 0.5134662435410685,
+          "kind": null,
+          "madScore": 0.7358181818181818,
+          "neighborMean": 66.0,
+          "residual": 12.0,
+          "timestampHours": 22.0
+        },
+        {
+          "activity": 65.0,
+          "bin": 23,
+          "flagged": false,
+          "isolationScore": 0.49582389231792806,
+          "kind": null,
+          "madScore": 0.5212045454545454,
+          "neighborMean": 56.5,
+          "residual": 8.5,
+          "timestampHours": 23.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 24,
+          "flagged": false,
+          "isolationScore": 0.5844114968625219,
+          "kind": null,
+          "madScore": -1.8395454545454546,
+          "neighborMean": 65.0,
+          "residual": -30.0,
+          "timestampHours": 0.0
+        },
+        {
+          "activity": 65.0,
+          "bin": 25,
+          "flagged": false,
+          "isolationScore": 0.5491446575136832,
+          "kind": null,
+          "madScore": 1.8395454545454546,
+          "neighborMean": 35.0,
+          "residual": 30.0,
+          "timestampHours": 1.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 26,
+          "flagged": false,
+          "isolationScore": 0.4531007523546895,
+          "kind": null,
+          "madScore": -0.5825227272727272,
+          "neighborMean": 44.5,
+          "residual": -9.5,
+          "timestampHours": 2.0
+        },
+        {
+          "activity": 24.0,
+          "bin": 27,
+          "flagged": false,
+          "isolationScore": 0.5127339676921164,
+          "kind": null,
+          "madScore": -1.2570227272727272,
+          "neighborMean": 44.5,
+          "residual": -20.5,
+          "timestampHours": 3.0
+        },
+        {
+          "activity": 54.0,
+          "bin": 28,
+          "flagged": false,
+          "isolationScore": 0.5566834677400966,
+          "kind": null,
+          "madScore": 1.8395454545454546,
+          "neighborMean": 24.0,
+          "residual": 30.0,
+          "timestampHours": 4.0
+        },
+        {
+          "activity": 24.0,
+          "bin": 29,
+          "flagged": false,
+          "isolationScore": 0.4649056648345653,
+          "kind": null,
+          "madScore": -0.6438409090909091,
+          "neighborMean": 34.5,
+          "residual": -10.5,
+          "timestampHours": 5.0
+        },
+        {
+          "activity": 15.0,
+          "bin": 30,
+          "flagged": false,
+          "isolationScore": 0.5287110198340059,
+          "kind": null,
+          "madScore": -1.1957045454545454,
+          "neighborMean": 34.5,
+          "residual": -19.5,
+          "timestampHours": 6.0
+        },
+        {
+          "activity": 45.0,
+          "bin": 31,
+          "flagged": false,
+          "isolationScore": 0.5167810696169898,
+          "kind": null,
+          "madScore": 0.9810909090909091,
+          "neighborMean": 29.0,
+          "residual": 16.0,
+          "timestampHours": 7.0
+        },
+        {
+          "activity": 43.0,
+          "bin": 32,
+          "flagged": false,
+          "isolationScore": 0.48331804951301605,
+          "kind": null,
+          "madScore": -0.7971363636363636,
+          "neighborMean": 56.0,
+          "residual": -13.0,
+          "timestampHours": 8.0
+        },
+        {
+          "activity": 67.0,
+          "bin": 33,
+          "flagged": false,
+          "isolationScore": 0.5531471979241847,
+          "kind": null,
+          "madScore": 1.716909090909091,
+          "neighborMean": 39.0,
+          "residual": 28.0,
+          "timestampHours": 9.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 34,
+          "flagged": false,
+          "isolationScore": 0.502646384658648,
+          "kind": null,
+          "madScore": -0.9197727272727273,
+          "neighborMean": 50.0,
+          "residual": -15.0,
+          "timestampHours": 10.0
+        },
+        {
+          "activity": 33.0,
+          "bin": 35,
+          "flagged": false,
+          "isolationScore": 0.43176131980003324,
+          "kind": null,
+          "madScore": -0.12263636363636364,
+          "neighborMean": 35.0,
+          "residual": -2.0,
+          "timestampHours": 11.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 36,
+          "flagged": false,
+          "isolationScore": 0.4714490372929009,
+          "kind": null,
+          "madScore": 0.9504318181818182,
+          "neighborMean": 19.5,
+          "residual": 15.5,
+          "timestampHours": 12.0
+        },
+        {
+          "activity": 6.0,
+          "bin": 37,
+          "flagged": false,
+          "isolationScore": 0.5112047839972558,
+          "kind": null,
+          "madScore": -0.8891136363636364,
+          "neighborMean": 20.5,
+          "residual": -14.5,
+          "timestampHours": 13.0
+        },
+        {
+          "activity": 6.0,
+          "bin": 38,
+          "flagged": false,
+          "isolationScore": 0.4330960559442998,
+          "kind": null,
+          "madScore": 0.09197727272727273,
+          "neighborMean": 4.5,
+          "residual": 1.5,
+          "timestampHours": 14.0
+        },
+        {
+          "activity": 3.0,
+          "bin": 39,
+          "flagged": false,
+          "isolationScore": 0.42476935222906564,
+          "kind": null,
+          "madScore": -0.12263636363636364,
+          "neighborMean": 5.0,
+          "residual": -2.0,
+          "timestampHours": 15.0
+        },
+        {
+          "activity": 4.0,
+          "bin": 40,
+          "flagged": false,
+          "isolationScore": 0.40121342884948946,
+          "kind": null,
+          "madScore": 0.0,
+          "neighborMean": 4.0,
+          "residual": 0.0,
+          "timestampHours": 16.0
+        },
+        {
+          "activity": 5.0,
+          "bin": 41,
+          "flagged": false,
+          "isolationScore": 0.43299892282756,
+          "kind": null,
+          "madScore": 0.15329545454545454,
+          "neighborMean": 2.5,
+          "residual": 2.5,
+          "timestampHours": 17.0
+        },
+        {
+          "activity": 1.0,
+          "bin": 42,
+          "flagged": false,
+          "isolationScore": 0.4516148680869281,
+          "kind": null,
+          "madScore": -0.15329545454545454,
+          "neighborMean": 3.5,
+          "residual": -2.5,
+          "timestampHours": 18.0
+        },
+        {
+          "activity": 2.0,
+          "bin": 43,
+          "flagged": false,
+          "isolationScore": 0.4194240782886931,
+          "kind": null,
+          "madScore": 0.0,
+          "neighborMean": 2.0,
+          "residual": 0.0,
+          "timestampHours": 19.0
+        },
+        {
+          "activity": 3.0,
+          "bin": 44,
+          "flagged": false,
+          "isolationScore": 0.587969225672712,
+          "kind": null,
+          "madScore": -1.5942727272727273,
+          "neighborMean": 29.0,
+          "residual": -26.0,
+          "timestampHours": 20.0
+        },
+        {
+          "activity": 56.0,
+          "bin": 45,
+          "flagged": false,
+          "isolationScore": 0.5248970681400419,
+          "kind": null,
+          "madScore": 0.9504318181818182,
+          "neighborMean": 40.5,
+          "residual": 15.5,
+          "timestampHours": 21.0
+        },
+        {
+          "activity": 78.0,
+          "bin": 46,
+          "flagged": false,
+          "isolationScore": 0.5004985101161729,
+          "kind": null,
+          "madScore": 1.0730681818181818,
+          "neighborMean": 60.5,
+          "residual": 17.5,
+          "timestampHours": 22.0
+        },
+        {
+          "activity": 65.0,
+          "bin": 47,
+          "flagged": false,
+          "isolationScore": 0.5481115711924752,
+          "kind": null,
+          "madScore": 0.8584545454545455,
+          "neighborMean": 51.0,
+          "residual": 14.0,
+          "timestampHours": 23.0
+        },
+        {
+          "activity": 24.0,
+          "bin": 48,
+          "flagged": false,
+          "isolationScore": 0.559143319747724,
+          "kind": null,
+          "madScore": -1.2570227272727272,
+          "neighborMean": 44.5,
+          "residual": -20.5,
+          "timestampHours": 0.0
+        },
+        {
+          "activity": 24.0,
+          "bin": 49,
+          "flagged": false,
+          "isolationScore": 0.4639268513007591,
+          "kind": null,
+          "madScore": -0.33725,
+          "neighborMean": 29.5,
+          "residual": -5.5,
+          "timestampHours": 1.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 50,
+          "flagged": false,
+          "isolationScore": 0.438276432060244,
+          "kind": null,
+          "madScore": 0.9810909090909091,
+          "neighborMean": 19.0,
+          "residual": 16.0,
+          "timestampHours": 2.0
+        },
+        {
+          "activity": 14.0,
+          "bin": 51,
+          "flagged": false,
+          "isolationScore": 0.5422088379751727,
+          "kind": null,
+          "madScore": -1.2876818181818181,
+          "neighborMean": 35.0,
+          "residual": -21.0,
+          "timestampHours": 3.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 52,
+          "flagged": false,
+          "isolationScore": 0.4431153111904998,
+          "kind": null,
+          "madScore": 0.9810909090909091,
+          "neighborMean": 19.0,
+          "residual": 16.0,
+          "timestampHours": 4.0
+        },
+        {
+          "activity": 24.0,
+          "bin": 53,
+          "flagged": false,
+          "isolationScore": 0.4639401205562665,
+          "kind": null,
+          "madScore": -0.6745,
+          "neighborMean": 35.0,
+          "residual": -11.0,
+          "timestampHours": 5.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 54,
+          "flagged": false,
+          "isolationScore": 0.41864127480707175,
+          "kind": null,
+          "madScore": 0.03065909090909091,
+          "neighborMean": 34.5,
+          "residual": 0.5,
+          "timestampHours": 6.0
+        },
+        {
+          "activity": 45.0,
+          "bin": 55,
+          "flagged": false,
+          "isolationScore": 0.44373139466971606,
+          "kind": null,
+          "madScore": 0.3679090909090909,
+          "neighborMean": 39.0,
+          "residual": 6.0,
+          "timestampHours": 7.0
+        },
+        {
+          "activity": 43.0,
+          "bin": 56,
+          "flagged": false,
+          "isolationScore": 0.43790719215910173,
+          "kind": null,
+          "madScore": 0.18395454545454545,
+          "neighborMean": 40.0,
+          "residual": 3.0,
+          "timestampHours": 8.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 57,
+          "flagged": true,
+          "isolationScore": 0.44883562361987656,
+          "kind": "stuck-sensor",
+          "madScore": -0.24527272727272728,
+          "neighborMean": 39.0,
+          "residual": -4.0,
+          "timestampHours": 9.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 58,
+          "flagged": true,
+          "isolationScore": 0.41641469497652006,
+          "kind": "stuck-sensor",
+          "madScore": 0.0,
+          "neighborMean": 35.0,
+          "residual": 0.0,
+          "timestampHours": 10.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 59,
+          "flagged": true,
+          "isolationScore": 0.41641469497652006,
+          "kind": "stuck-sensor",
+          "madScore": 0.0,
+          "neighborMean": 35.0,
+          "residual": 0.0,
+          "timestampHours": 11.0
+        },
+        {
+          "activity": 35.0,
+          "bin": 60,
+          "flagged": true,
+          "isolationScore": 0.4816981481061842,
+          "kind": "stuck-sensor",
+          "madScore": 0.8891136363636364,
+          "neighborMean": 20.5,
+          "residual": 14.5,
+          "timestampHours": 12.0
+        },
+        {
+          "activity": 6.0,
+          "bin": 61,
+          "flagged": false,
+          "isolationScore": 0.5112047839972558,
+          "kind": null,
+          "madScore": -0.8891136363636364,
+          "neighborMean": 20.5,
+          "residual": -14.5,
+          "timestampHours": 13.0
+        },
+        {
+          "activity": 6.0,
+          "bin": 62,
+          "flagged": false,
+          "isolationScore": 0.4330960559442998,
+          "kind": null,
+          "madScore": 0.09197727272727273,
+          "neighborMean": 4.5,
+          "residual": 1.5,
+          "timestampHours": 14.0
+        },
+        {
+          "activity": 3.0,
+          "bin": 63,
+          "flagged": false,
+          "isolationScore": 0.42476935222906564,
+          "kind": null,
+          "madScore": -0.12263636363636364,
+          "neighborMean": 5.0,
+          "residual": -2.0,
+          "timestampHours": 15.0
+        },
+        {
+          "activity": 4.0,
+          "bin": 64,
+          "flagged": false,
+          "isolationScore": 0.40121342884948946,
+          "kind": null,
+          "madScore": 0.0,
+          "neighborMean": 4.0,
+          "residual": 0.0,
+          "timestampHours": 16.0
+        },
+        {
+          "activity": 5.0,
+          "bin": 65,
+          "flagged": false,
+          "isolationScore": 0.43299892282756,
+          "kind": null,
+          "madScore": 0.15329545454545454,
+          "neighborMean": 2.5,
+          "residual": 2.5,
+          "timestampHours": 17.0
+        },
+        {
+          "activity": 1.0,
+          "bin": 66,
+          "flagged": false,
+          "isolationScore": 0.4516148680869281,
+          "kind": null,
+          "madScore": -0.15329545454545454,
+          "neighborMean": 3.5,
+          "residual": -2.5,
+          "timestampHours": 18.0
+        },
+        {
+          "activity": 2.0,
+          "bin": 67,
+          "flagged": false,
+          "isolationScore": 0.4194240782886931,
+          "kind": null,
+          "madScore": 0.0,
+          "neighborMean": 2.0,
+          "residual": 0.0,
+          "timestampHours": 19.0
+        },
+        {
+          "activity": 3.0,
+          "bin": 68,
+          "flagged": false,
+          "isolationScore": 0.587969225672712,
+          "kind": null,
+          "madScore": -1.5942727272727273,
+          "neighborMean": 29.0,
+          "residual": -26.0,
+          "timestampHours": 20.0
+        },
+        {
+          "activity": 56.0,
+          "bin": 69,
+          "flagged": false,
+          "isolationScore": 0.5248970681400419,
+          "kind": null,
+          "madScore": 0.9504318181818182,
+          "neighborMean": 40.5,
+          "residual": 15.5,
+          "timestampHours": 21.0
+        },
+        {
+          "activity": 78.0,
+          "bin": 70,
+          "flagged": false,
+          "isolationScore": 0.5004985101161729,
+          "kind": null,
+          "madScore": 1.0730681818181818,
+          "neighborMean": 60.5,
+          "residual": 17.5,
+          "timestampHours": 22.0
+        },
+        {
+          "activity": 65.0,
+          "bin": 71,
+          "flagged": false,
+          "isolationScore": 0.46647045020936284,
+          "kind": null,
+          "madScore": 0.21461363636363637,
+          "neighborMean": 61.5,
+          "residual": 3.5,
+          "timestampHours": 23.0
+        }
+      ],
+      "flaggedCount": 4,
+      "flags": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "iforestCutoff": 0.65,
+      "madCutoff": 3.5,
+      "method": "circadian-MAD + isolation-forest",
+      "residualMad": 11.0,
+      "scores": [
+        0.4878291062456997,
+        0.45210038139630404,
+        0.4856623432292852,
+        0.47636650428798333,
+        0.45491247582532457,
+        0.46962404563880955,
+        0.49284139181420755,
+        0.450606633666886,
+        0.4839008934527299,
+        0.4515917011098166,
+        0.44443809166537296,
+        0.43984848265619536,
+        0.4200330046146247,
+        0.422618988357909,
+        0.4943670465210308,
+        0.5180775052980539,
+        0.40121342884948946,
+        0.43299892282756,
+        0.4516148680869281,
+        0.4194240782886931,
+        0.680399630395376,
+        0.6959778788227867,
+        0.5134662435410685,
+        0.49582389231792806,
+        0.5844114968625219,
+        0.5491446575136832,
+        0.4531007523546895,
+        0.5127339676921164,
+        0.5566834677400966,
+        0.4649056648345653,
+        0.5287110198340059,
+        0.5167810696169898,
+        0.48331804951301605,
+        0.5531471979241847,
+        0.502646384658648,
+        0.43176131980003324,
+        0.4714490372929009,
+        0.5112047839972558,
+        0.4330960559442998,
+        0.42476935222906564,
+        0.40121342884948946,
+        0.43299892282756,
+        0.4516148680869281,
+        0.4194240782886931,
+        0.587969225672712,
+        0.5248970681400419,
+        0.5004985101161729,
+        0.5481115711924752,
+        0.559143319747724,
+        0.4639268513007591,
+        0.438276432060244,
+        0.5422088379751727,
+        0.4431153111904998,
+        0.4639401205562665,
+        0.41864127480707175,
+        0.44373139466971606,
+        0.43790719215910173,
+        0.44883562361987656,
+        0.41641469497652006,
+        0.41641469497652006,
+        0.4816981481061842,
+        0.5112047839972558,
+        0.4330960559442998,
+        0.42476935222906564,
+        0.40121342884948946,
+        0.43299892282756,
+        0.4516148680869281,
+        0.4194240782886931,
+        0.587969225672712,
+        0.5248970681400419,
+        0.5004985101161729,
+        0.46647045020936284
+      ]
+    },
+    "cdiDelta": 0.0,
+    "cleanedCdi": {
+      "binsTo95Percent": 17,
+      "cdi": 0.7083333333333334,
+      "consistentStartBin": 1,
+      "consolidation": "Weak/Absent",
+      "consolidationLevel": 2,
+      "filter": {
+        "applied": true,
+        "filteredTotal": 766.6666666666666,
+        "target95": 728.3333333333333,
+        "threshold": 2.0
+      },
+      "hourlyData": [
+        {
+          "activity": 34.666666666666664,
+          "bin": 0,
+          "cumulativePercent": 4.504114335210048,
+          "hour": 0,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 51.333333333333336,
+          "bin": 1,
+          "cumulativePercent": 11.173668254655695,
+          "hour": 1,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 42.0,
+          "bin": 2,
+          "cumulativePercent": 16.630576006929406,
+          "hour": 2,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 31.333333333333332,
+          "bin": 3,
+          "cumulativePercent": 20.701602425292336,
+          "hour": 3,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 47.666666666666664,
+          "bin": 4,
+          "cumulativePercent": 26.89475963620615,
+          "hour": 4,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 26.666666666666668,
+          "bin": 5,
+          "cumulativePercent": 30.35946297098311,
+          "hour": 5,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 27.333333333333332,
+          "bin": 6,
+          "cumulativePercent": 33.9107838891295,
+          "hour": 6,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 48.666666666666664,
+          "bin": 7,
+          "cumulativePercent": 40.233867475097455,
+          "hour": 7,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 43.0,
+          "bin": 8,
+          "cumulativePercent": 45.820701602425295,
+          "hour": 8,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 56.333333333333336,
+          "bin": 9,
+          "cumulativePercent": 53.13988739714163,
+          "hour": 9,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 41.333333333333336,
+          "bin": 10,
+          "cumulativePercent": 58.510177566045904,
+          "hour": 10,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 33.666666666666664,
+          "bin": 11,
+          "cumulativePercent": 62.884365526201826,
+          "hour": 11,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 38.333333333333336,
+          "bin": 12,
+          "cumulativePercent": 67.8648765699437,
+          "hour": 12,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 15.0,
+          "bin": 13,
+          "cumulativePercent": 69.81377219575575,
+          "hour": 13,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 11.666666666666666,
+          "bin": 14,
+          "cumulativePercent": 71.32957990472066,
+          "hour": 14,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 3.0,
+          "bin": 15,
+          "cumulativePercent": 71.71935902988307,
+          "hour": 15,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 4.0,
+          "bin": 16,
+          "cumulativePercent": 72.23906453009961,
+          "hour": 16,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 5.0,
+          "bin": 17,
+          "cumulativePercent": 72.8886964053703,
+          "hour": 17,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 1.0,
+          "bin": 18,
+          "cumulativePercent": 73.01862278042442,
+          "hour": 18,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 2.0,
+          "bin": 19,
+          "cumulativePercent": 73.2784755305327,
+          "hour": 19,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 3.0,
+          "bin": 20,
+          "cumulativePercent": 73.66825465569511,
+          "hour": 20,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 59.666666666666664,
+          "bin": 21,
+          "cumulativePercent": 81.42052836725856,
+          "hour": 21,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 78.0,
+          "bin": 22,
+          "cumulativePercent": 91.55478562148116,
+          "hour": 22,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 65.0,
+          "bin": 23,
+          "cumulativePercent": 100.0,
+          "hour": 23,
+          "inCDIWindow": true
+        }
+      ],
+      "hoursTo95Percent": 17.0,
+      "onsetBin": 21,
+      "onsetHour": 21.0,
+      "periodHours": 24.0,
+      "thresholds": {
+        "moderate": 0.66,
+        "strong": 0.33
+      },
+      "timeRange95Percent": {
+        "duration": 17.0,
+        "endTime": 14.0,
+        "endTimeFormatted": "14:00",
+        "startTime": 21.0,
+        "startTimeFormatted": "21:00"
+      },
+      "totalActivity": 769.6666666666666
+    },
+    "clustering": {
+      "clusters": [
+        {
+          "count": 1,
+          "id": 0,
+          "meanCdi": 0.6666666666666666,
+          "members": [
+            {
+              "cdi": 0.6666666666666666,
+              "dayNumber": 2,
+              "index": 1,
+              "labelIndex": 0
+            }
+          ],
+          "name": "Strong"
+        },
+        {
+          "count": 1,
+          "id": 2,
+          "meanCdi": 0.6666666666666666,
+          "members": [
+            {
+              "cdi": 0.6666666666666666,
+              "dayNumber": 3,
+              "index": 2,
+              "labelIndex": 2
+            }
+          ],
+          "name": "Moderate"
+        },
+        {
+          "count": 1,
+          "id": 1,
+          "meanCdi": 0.7083333333333334,
+          "members": [
+            {
+              "cdi": 0.7083333333333334,
+              "dayNumber": 1,
+              "index": 0,
+              "labelIndex": 1
+            }
+          ],
+          "name": "Weak"
+        }
+      ],
+      "labels": [
+        1,
+        0,
+        2
+      ],
+      "minRequired": 3,
+      "notice": null,
+      "ok": true,
+      "sampleSize": 3,
+      "suggested": {
+        "defaults": {
+          "moderate": 0.66,
+          "strong": 0.33
+        },
+        "moderate": 0.6875,
+        "strong": 0.6667
+      }
+    },
+    "excludedBins": [],
+    "exportPayload": {
+      "csv": "acrophaseHours,autocorrelationPeak,bimodalityScore,cdi,day,detectedPeriodHours,interdailyStability,intradailyVariability,label,lowActivityNoiseRatio,peakCount,record,resultantLengthR\n3.5147840881151193,0.24482933377164143,0.6085526315789473,0.7083333333333334,,24.0,0.8757950688382536,0.6891669109315773,,0.00389779125162408,2.0,aggregate,0.29489386027416314\n3.825271153392902,0.6423953539338155,0.0,0.7083333333333334,1,21.0,,0.6011397319169809,,0.0032537960954446853,3.0,day,0.2950951159288545\n3.211624780450475,0.5715811965811967,0.6490787269681743,0.6666666666666666,2,22.0,,0.811105677664084,,0.0040595399188092015,2.0,day,0.31677779550193336\n3.438313248387865,0.30084374315143547,0.4635678391959799,0.6666666666666666,3,21.0,,0.5732245753199132,,0.004629629629629629,3.0,day,0.27222848913432823",
+      "featureDescriptions": {
+        "acrophaseHours": "Circular mean activity time (hours, 0–24)",
+        "autocorrelationPeak": "Peak ClockLab-compatible autocorrelation in the 20–28 h range",
+        "bimodalityScore": "Circadian time-domain bimodality (0–1; two comparable bouts ≥ 6 h apart)",
+        "cdi": "Circadian Duration Index (0–1, lower = stronger consolidation)",
+        "detectedPeriodHours": "Period (hours) at the autocorrelation peak",
+        "interdailyStability": "Interdaily stability IS (multi-day only; null if < 2 days)",
+        "intradailyVariability": "Intradaily variability IV (higher = more fragmented)",
+        "lowActivityNoiseRatio": "Fraction of total activity removed by bottom 5% filtering",
+        "peakCount": "Number of distinct activity peaks in the circadian cycle",
+        "resultantLengthR": "Circular resultant length R (0–1, higher = more concentrated phase)"
+      },
+      "featureNames": [
+        "cdi",
+        "acrophaseHours",
+        "resultantLengthR",
+        "interdailyStability",
+        "intradailyVariability",
+        "bimodalityScore",
+        "peakCount",
+        "autocorrelationPeak",
+        "detectedPeriodHours",
+        "lowActivityNoiseRatio"
+      ],
+      "meta": {
+        "artifactDetectionEnabled": false,
+        "excludedBinCount": 0,
+        "nDays": 3,
+        "periodHours": 24.0,
+        "resolutionMinutes": 60
+      },
+      "rows": [
+        {
+          "acrophaseHours": 3.5147840881151193,
+          "autocorrelationPeak": 0.24482933377164143,
+          "bimodalityScore": 0.6085526315789473,
+          "cdi": 0.7083333333333334,
+          "day": "",
+          "detectedPeriodHours": 24.0,
+          "interdailyStability": 0.8757950688382536,
+          "intradailyVariability": 0.6891669109315773,
+          "label": "",
+          "lowActivityNoiseRatio": 0.00389779125162408,
+          "peakCount": 2.0,
+          "record": "aggregate",
+          "resultantLengthR": 0.29489386027416314
+        },
+        {
+          "acrophaseHours": 3.825271153392902,
+          "autocorrelationPeak": 0.6423953539338155,
+          "bimodalityScore": 0.0,
+          "cdi": 0.7083333333333334,
+          "day": 1,
+          "detectedPeriodHours": 21.0,
+          "interdailyStability": "",
+          "intradailyVariability": 0.6011397319169809,
+          "label": "",
+          "lowActivityNoiseRatio": 0.0032537960954446853,
+          "peakCount": 3.0,
+          "record": "day",
+          "resultantLengthR": 0.2950951159288545
+        },
+        {
+          "acrophaseHours": 3.211624780450475,
+          "autocorrelationPeak": 0.5715811965811967,
+          "bimodalityScore": 0.6490787269681743,
+          "cdi": 0.6666666666666666,
+          "day": 2,
+          "detectedPeriodHours": 22.0,
+          "interdailyStability": "",
+          "intradailyVariability": 0.811105677664084,
+          "label": "",
+          "lowActivityNoiseRatio": 0.0040595399188092015,
+          "peakCount": 2.0,
+          "record": "day",
+          "resultantLengthR": 0.31677779550193336
+        },
+        {
+          "acrophaseHours": 3.438313248387865,
+          "autocorrelationPeak": 0.30084374315143547,
+          "bimodalityScore": 0.4635678391959799,
+          "cdi": 0.6666666666666666,
+          "day": 3,
+          "detectedPeriodHours": 21.0,
+          "interdailyStability": "",
+          "intradailyVariability": 0.5732245753199132,
+          "label": "",
+          "lowActivityNoiseRatio": 0.004629629629629629,
+          "peakCount": 3.0,
+          "record": "day",
+          "resultantLengthR": 0.27222848913432823
+        }
+      ],
+      "schemaVersion": "1.0"
+    },
+    "features": {
+      "cdiResult": {
+        "binsTo95Percent": 17,
+        "cdi": 0.7083333333333334,
+        "consistentStartBin": 1,
+        "consolidation": "Weak/Absent",
+        "consolidationLevel": 2,
+        "filter": {
+          "applied": true,
+          "filteredTotal": 766.6666666666666,
+          "target95": 728.3333333333333,
+          "threshold": 2.0
+        },
+        "hourlyData": [
+          {
+            "activity": 34.666666666666664,
+            "bin": 0,
+            "cumulativePercent": 4.504114335210048,
+            "hour": 0,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 51.333333333333336,
+            "bin": 1,
+            "cumulativePercent": 11.173668254655695,
+            "hour": 1,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 42.0,
+            "bin": 2,
+            "cumulativePercent": 16.630576006929406,
+            "hour": 2,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 31.333333333333332,
+            "bin": 3,
+            "cumulativePercent": 20.701602425292336,
+            "hour": 3,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 47.666666666666664,
+            "bin": 4,
+            "cumulativePercent": 26.89475963620615,
+            "hour": 4,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 26.666666666666668,
+            "bin": 5,
+            "cumulativePercent": 30.35946297098311,
+            "hour": 5,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 27.333333333333332,
+            "bin": 6,
+            "cumulativePercent": 33.9107838891295,
+            "hour": 6,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 48.666666666666664,
+            "bin": 7,
+            "cumulativePercent": 40.233867475097455,
+            "hour": 7,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 43.0,
+            "bin": 8,
+            "cumulativePercent": 45.820701602425295,
+            "hour": 8,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 56.333333333333336,
+            "bin": 9,
+            "cumulativePercent": 53.13988739714163,
+            "hour": 9,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 41.333333333333336,
+            "bin": 10,
+            "cumulativePercent": 58.510177566045904,
+            "hour": 10,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 33.666666666666664,
+            "bin": 11,
+            "cumulativePercent": 62.884365526201826,
+            "hour": 11,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 38.333333333333336,
+            "bin": 12,
+            "cumulativePercent": 67.8648765699437,
+            "hour": 12,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 15.0,
+            "bin": 13,
+            "cumulativePercent": 69.81377219575575,
+            "hour": 13,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 11.666666666666666,
+            "bin": 14,
+            "cumulativePercent": 71.32957990472066,
+            "hour": 14,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 3.0,
+            "bin": 15,
+            "cumulativePercent": 71.71935902988307,
+            "hour": 15,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 4.0,
+            "bin": 16,
+            "cumulativePercent": 72.23906453009961,
+            "hour": 16,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 5.0,
+            "bin": 17,
+            "cumulativePercent": 72.8886964053703,
+            "hour": 17,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 1.0,
+            "bin": 18,
+            "cumulativePercent": 73.01862278042442,
+            "hour": 18,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 2.0,
+            "bin": 19,
+            "cumulativePercent": 73.2784755305327,
+            "hour": 19,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 3.0,
+            "bin": 20,
+            "cumulativePercent": 73.66825465569511,
+            "hour": 20,
+            "inCDIWindow": false
+          },
+          {
+            "activity": 59.666666666666664,
+            "bin": 21,
+            "cumulativePercent": 81.42052836725856,
+            "hour": 21,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 78.0,
+            "bin": 22,
+            "cumulativePercent": 91.55478562148116,
+            "hour": 22,
+            "inCDIWindow": true
+          },
+          {
+            "activity": 65.0,
+            "bin": 23,
+            "cumulativePercent": 100.0,
+            "hour": 23,
+            "inCDIWindow": true
+          }
+        ],
+        "hoursTo95Percent": 17.0,
+        "onsetBin": 21,
+        "onsetHour": 21.0,
+        "periodHours": 24.0,
+        "thresholds": {
+          "moderate": 0.66,
+          "strong": 0.33
+        },
+        "timeRange95Percent": {
+          "duration": 17.0,
+          "endTime": 14.0,
+          "endTimeFormatted": "14:00",
+          "startTime": 21.0,
+          "startTimeFormatted": "21:00"
+        },
+        "totalActivity": 769.6666666666666
+      },
+      "features": {
+        "acrophaseHours": 3.5147840881151193,
+        "autocorrelationPeak": 0.24482933377164143,
+        "bimodalityScore": 0.6085526315789473,
+        "cdi": 0.7083333333333334,
+        "circularMeanHours": 3.5147840881151193,
+        "detectedPeriodHours": 24.0,
+        "interdailyStability": 0.8757950688382536,
+        "intradailyVariability": 0.6891669109315773,
+        "lowActivityNoiseRatio": 0.00389779125162408,
+        "peakCount": 2.0,
+        "resultantLengthR": 0.29489386027416314
+      },
+      "meta": {
+        "consolidation": "Weak/Absent",
+        "nBins": 24,
+        "nDays": 3,
+        "periodHours": 24.0,
+        "resolutionMinutes": 60,
+        "totalActivity": 769.6666666666666
+      },
+      "schemaVersion": "1.0",
+      "vector": [
+        0.7083333333333334,
+        3.5147840881151193,
+        0.29489386027416314,
+        0.8757950688382536,
+        0.6891669109315773,
+        0.6085526315789473,
+        2.0,
+        0.24482933377164143,
+        24.0,
+        0.00389779125162408
+      ]
+    },
+    "longitudinal": {
+      "cusum": {
+        "changePoints": [],
+        "h": 0.048112522432468906,
+        "k": 0.006014065304058613,
+        "mu": 0.6875,
+        "sh": [
+          0.014819268029274756,
+          0.0,
+          0.0
+        ],
+        "sigma": 0.024056261216234453,
+        "sl": [
+          0.0,
+          0.014819268029274801,
+          0.029638536058549603
+        ]
+      },
+      "daily": [
+        {
+          "acrophaseHours": 3.825271153392902,
+          "cdi": 0.7083333333333334,
+          "dayIndex": 0,
+          "dayNumber": 1,
+          "phaseShiftHours": 0.0
+        },
+        {
+          "acrophaseHours": 3.211624780450475,
+          "cdi": 0.6666666666666666,
+          "dayIndex": 1,
+          "dayNumber": 2,
+          "phaseShiftHours": 5.386353627057574
+        },
+        {
+          "acrophaseHours": 3.438313248387865,
+          "cdi": 0.6666666666666666,
+          "dayIndex": 2,
+          "dayNumber": 3,
+          "phaseShiftHours": 6.2266884679373895
+        }
+      ],
+      "intercept": 0.7013888888888888,
+      "interpretation": "Daily CDI is decreasing — consolidation appears to be recovering.",
+      "minRequired": 3,
+      "notice": null,
+      "ok": true,
+      "onset": null,
+      "r2": 0.7500000000000555,
+      "sampleSize": 3,
+      "slope": -0.020833333333333332,
+      "trend": "recovery"
+    },
+    "pattern": {
+      "primary": {
+        "confidence": 0.6434394730591702,
+        "disclaimer": "Algorithmic / unsupervised characterization based on CDI and rhythm features. Not a clinical diagnosis and not validated against labeled cohorts unless a supervised model is loaded.",
+        "featureBreakdown": [
+          {
+            "name": "CDI",
+            "role": "consolidation (lower is stronger)",
+            "value": 0.7083333333333334
+          },
+          {
+            "name": "Resultant length R",
+            "role": "phase concentration (0–1)",
+            "value": 0.29489386027416314
+          },
+          {
+            "name": "Intradaily variability IV",
+            "role": "fragmentation",
+            "value": 0.6891669109315773
+          },
+          {
+            "name": "Bimodality score",
+            "role": "two-bout evidence (time domain)",
+            "value": 0.6085526315789473
+          },
+          {
+            "name": "Peak count",
+            "role": "distinct activity bouts",
+            "value": 2.0
+          },
+          {
+            "name": "Acrophase (h)",
+            "role": "circular mean time",
+            "value": 3.514784088115121
+          },
+          {
+            "name": "Detected period (h)",
+            "role": "autocorrelation peak",
+            "value": 24.0
+          }
+        ],
+        "label": "Arrhythmic",
+        "rationale": [
+          "CDI 0.708 ≥ 0.67 (weak consolidation) and resultant length R 0.295 < 0.35 (diffuse phase)."
+        ],
+        "source": "unsupervised-rules"
+      },
+      "supervised": null,
+      "unsupervised": {
+        "confidence": 0.6434394730591702,
+        "disclaimer": "Algorithmic / unsupervised characterization based on CDI and rhythm features. Not a clinical diagnosis and not validated against labeled cohorts unless a supervised model is loaded.",
+        "featureBreakdown": [
+          {
+            "name": "CDI",
+            "role": "consolidation (lower is stronger)",
+            "value": 0.7083333333333334
+          },
+          {
+            "name": "Resultant length R",
+            "role": "phase concentration (0–1)",
+            "value": 0.29489386027416314
+          },
+          {
+            "name": "Intradaily variability IV",
+            "role": "fragmentation",
+            "value": 0.6891669109315773
+          },
+          {
+            "name": "Bimodality score",
+            "role": "two-bout evidence (time domain)",
+            "value": 0.6085526315789473
+          },
+          {
+            "name": "Peak count",
+            "role": "distinct activity bouts",
+            "value": 2.0
+          },
+          {
+            "name": "Acrophase (h)",
+            "role": "circular mean time",
+            "value": 3.514784088115121
+          },
+          {
+            "name": "Detected period (h)",
+            "role": "autocorrelation peak",
+            "value": 24.0
+          }
+        ],
+        "label": "Arrhythmic",
+        "rationale": [
+          "CDI 0.708 ≥ 0.67 (weak consolidation) and resultant length R 0.295 < 0.35 (diffuse phase)."
+        ],
+        "source": "unsupervised-rules"
+      }
+    },
+    "perDay": [
+      {
+        "cdiResult": {
+          "binsTo95Percent": 17,
+          "cdi": 0.7083333333333334,
+          "consistentStartBin": 1,
+          "consolidation": "Weak/Absent",
+          "consolidationLevel": 2,
+          "filter": {
+            "applied": true,
+            "filteredTotal": 919.0,
+            "target95": 873.05,
+            "threshold": 2.0
+          },
+          "hourlyData": [
+            {
+              "activity": 45.0,
+              "bin": 0,
+              "cumulativePercent": 4.8806941431670285,
+              "hour": 0,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 65.0,
+              "bin": 1,
+              "cumulativePercent": 11.930585683297181,
+              "hour": 1,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 56.0,
+              "bin": 2,
+              "cumulativePercent": 18.004338394793926,
+              "hour": 2,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 56.0,
+              "bin": 3,
+              "cumulativePercent": 24.07809110629067,
+              "hour": 3,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 54.0,
+              "bin": 4,
+              "cumulativePercent": 29.934924078091107,
+              "hour": 4,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 32.0,
+              "bin": 5,
+              "cumulativePercent": 33.40563991323211,
+              "hour": 5,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 32.0,
+              "bin": 6,
+              "cumulativePercent": 36.8763557483731,
+              "hour": 6,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 56.0,
+              "bin": 7,
+              "cumulativePercent": 42.950108459869845,
+              "hour": 7,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 43.0,
+              "bin": 8,
+              "cumulativePercent": 47.613882863340564,
+              "hour": 8,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 67.0,
+              "bin": 9,
+              "cumulativePercent": 54.880694143167034,
+              "hour": 9,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 54.0,
+              "bin": 10,
+              "cumulativePercent": 60.73752711496746,
+              "hour": 10,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 33.0,
+              "bin": 11,
+              "cumulativePercent": 64.31670281995662,
+              "hour": 11,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 45.0,
+              "bin": 12,
+              "cumulativePercent": 69.19739696312365,
+              "hour": 12,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 33.0,
+              "bin": 13,
+              "cumulativePercent": 72.77657266811279,
+              "hour": 13,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 23.0,
+              "bin": 14,
+              "cumulativePercent": 75.27114967462039,
+              "hour": 14,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 3.0,
+              "bin": 15,
+              "cumulativePercent": 75.59652928416486,
+              "hour": 15,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 4.0,
+              "bin": 16,
+              "cumulativePercent": 76.03036876355749,
+              "hour": 16,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 5.0,
+              "bin": 17,
+              "cumulativePercent": 76.57266811279827,
+              "hour": 17,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 1.0,
+              "bin": 18,
+              "cumulativePercent": 76.68112798264643,
+              "hour": 18,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 2.0,
+              "bin": 19,
+              "cumulativePercent": 76.89804772234274,
+              "hour": 19,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 3.0,
+              "bin": 20,
+              "cumulativePercent": 77.22342733188721,
+              "hour": 20,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 67.0,
+              "bin": 21,
+              "cumulativePercent": 84.49023861171366,
+              "hour": 21,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 78.0,
+              "bin": 22,
+              "cumulativePercent": 92.95010845986985,
+              "hour": 22,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 65.0,
+              "bin": 23,
+              "cumulativePercent": 100.0,
+              "hour": 23,
+              "inCDIWindow": true
+            }
+          ],
+          "hoursTo95Percent": 17.0,
+          "onsetBin": 21,
+          "onsetHour": 21.0,
+          "periodHours": 24.0,
+          "thresholds": {
+            "moderate": 0.66,
+            "strong": 0.33
+          },
+          "timeRange95Percent": {
+            "duration": 17.0,
+            "endTime": 14.0,
+            "endTimeFormatted": "14:00",
+            "startTime": 21.0,
+            "startTimeFormatted": "21:00"
+          },
+          "totalActivity": 922.0
+        },
+        "dayIndex": 0,
+        "dayNumber": 1,
+        "features": {
+          "acrophaseHours": 3.825271153392902,
+          "autocorrelationPeak": 0.6423953539338155,
+          "bimodalityScore": 0.0,
+          "cdi": 0.7083333333333334,
+          "circularMeanHours": 3.825271153392902,
+          "detectedPeriodHours": 21.0,
+          "interdailyStability": null,
+          "intradailyVariability": 0.6011397319169809,
+          "lowActivityNoiseRatio": 0.0032537960954446853,
+          "peakCount": 3.0,
+          "resultantLengthR": 0.2950951159288545
+        },
+        "meta": {
+          "consolidation": "Weak/Absent",
+          "nBins": 24,
+          "nDays": 1,
+          "periodHours": 24.0,
+          "resolutionMinutes": 60,
+          "totalActivity": 922.0
+        },
+        "schemaVersion": "1.0",
+        "vector": [
+          0.7083333333333334,
+          3.825271153392902,
+          0.2950951159288545,
+          "",
+          0.6011397319169809,
+          0.0,
+          3.0,
+          0.6423953539338155,
+          21.0,
+          0.0032537960954446853
+        ]
+      },
+      {
+        "cdiResult": {
+          "binsTo95Percent": 16,
+          "cdi": 0.6666666666666666,
+          "consistentStartBin": 1,
+          "consolidation": "Weak/Absent",
+          "consolidationLevel": 2,
+          "filter": {
+            "applied": true,
+            "filteredTotal": 736.0,
+            "target95": 699.1999999999999,
+            "threshold": 2.0
+          },
+          "hourlyData": [
+            {
+              "activity": 35.0,
+              "bin": 0,
+              "cumulativePercent": 4.7361299052774015,
+              "hour": 0,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 65.0,
+              "bin": 1,
+              "cumulativePercent": 13.531799729364005,
+              "hour": 1,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 2,
+              "cumulativePercent": 18.26792963464141,
+              "hour": 2,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 24.0,
+              "bin": 3,
+              "cumulativePercent": 21.515561569688767,
+              "hour": 3,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 54.0,
+              "bin": 4,
+              "cumulativePercent": 28.822733423545333,
+              "hour": 4,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 24.0,
+              "bin": 5,
+              "cumulativePercent": 32.070365358592696,
+              "hour": 5,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 15.0,
+              "bin": 6,
+              "cumulativePercent": 34.10013531799729,
+              "hour": 6,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 45.0,
+              "bin": 7,
+              "cumulativePercent": 40.189445196211096,
+              "hour": 7,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 43.0,
+              "bin": 8,
+              "cumulativePercent": 46.00811907983762,
+              "hour": 8,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 67.0,
+              "bin": 9,
+              "cumulativePercent": 55.074424898511495,
+              "hour": 9,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 10,
+              "cumulativePercent": 59.810554803788904,
+              "hour": 10,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 33.0,
+              "bin": 11,
+              "cumulativePercent": 64.27604871447903,
+              "hour": 11,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 12,
+              "cumulativePercent": 69.01217861975643,
+              "hour": 12,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 6.0,
+              "bin": 13,
+              "cumulativePercent": 69.82408660351827,
+              "hour": 13,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 6.0,
+              "bin": 14,
+              "cumulativePercent": 70.63599458728011,
+              "hour": 14,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 3.0,
+              "bin": 15,
+              "cumulativePercent": 71.04194857916103,
+              "hour": 15,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 4.0,
+              "bin": 16,
+              "cumulativePercent": 71.58322056833559,
+              "hour": 16,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 5.0,
+              "bin": 17,
+              "cumulativePercent": 72.25981055480379,
+              "hour": 17,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 1.0,
+              "bin": 18,
+              "cumulativePercent": 72.39512855209743,
+              "hour": 18,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 2.0,
+              "bin": 19,
+              "cumulativePercent": 72.66576454668471,
+              "hour": 19,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 3.0,
+              "bin": 20,
+              "cumulativePercent": 73.07171853856563,
+              "hour": 20,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 56.0,
+              "bin": 21,
+              "cumulativePercent": 80.64952638700947,
+              "hour": 21,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 78.0,
+              "bin": 22,
+              "cumulativePercent": 91.2043301759134,
+              "hour": 22,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 65.0,
+              "bin": 23,
+              "cumulativePercent": 100.0,
+              "hour": 23,
+              "inCDIWindow": true
+            }
+          ],
+          "hoursTo95Percent": 16.0,
+          "onsetBin": 21,
+          "onsetHour": 21.0,
+          "periodHours": 24.0,
+          "thresholds": {
+            "moderate": 0.66,
+            "strong": 0.33
+          },
+          "timeRange95Percent": {
+            "duration": 16.0,
+            "endTime": 13.0,
+            "endTimeFormatted": "13:00",
+            "startTime": 21.0,
+            "startTimeFormatted": "21:00"
+          },
+          "totalActivity": 739.0
+        },
+        "dayIndex": 1,
+        "dayNumber": 2,
+        "features": {
+          "acrophaseHours": 3.211624780450475,
+          "autocorrelationPeak": 0.5715811965811967,
+          "bimodalityScore": 0.6490787269681743,
+          "cdi": 0.6666666666666666,
+          "circularMeanHours": 3.211624780450475,
+          "detectedPeriodHours": 22.0,
+          "interdailyStability": null,
+          "intradailyVariability": 0.811105677664084,
+          "lowActivityNoiseRatio": 0.0040595399188092015,
+          "peakCount": 2.0,
+          "resultantLengthR": 0.31677779550193336
+        },
+        "meta": {
+          "consolidation": "Weak/Absent",
+          "nBins": 24,
+          "nDays": 1,
+          "periodHours": 24.0,
+          "resolutionMinutes": 60,
+          "totalActivity": 739.0
+        },
+        "schemaVersion": "1.0",
+        "vector": [
+          0.6666666666666666,
+          3.211624780450475,
+          0.31677779550193336,
+          "",
+          0.811105677664084,
+          0.6490787269681743,
+          2.0,
+          0.5715811965811967,
+          22.0,
+          0.0040595399188092015
+        ]
+      },
+      {
+        "cdiResult": {
+          "binsTo95Percent": 16,
+          "cdi": 0.6666666666666666,
+          "consistentStartBin": 2,
+          "consolidation": "Weak/Absent",
+          "consolidationLevel": 2,
+          "filter": {
+            "applied": true,
+            "filteredTotal": 645.0,
+            "target95": 612.75,
+            "threshold": 2.0
+          },
+          "hourlyData": [
+            {
+              "activity": 24.0,
+              "bin": 0,
+              "cumulativePercent": 3.7037037037037033,
+              "hour": 0,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 24.0,
+              "bin": 1,
+              "cumulativePercent": 7.4074074074074066,
+              "hour": 1,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 2,
+              "cumulativePercent": 12.808641975308642,
+              "hour": 2,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 14.0,
+              "bin": 3,
+              "cumulativePercent": 14.969135802469136,
+              "hour": 3,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 4,
+              "cumulativePercent": 20.37037037037037,
+              "hour": 4,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 24.0,
+              "bin": 5,
+              "cumulativePercent": 24.074074074074073,
+              "hour": 5,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 6,
+              "cumulativePercent": 29.475308641975307,
+              "hour": 6,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 45.0,
+              "bin": 7,
+              "cumulativePercent": 36.41975308641975,
+              "hour": 7,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 43.0,
+              "bin": 8,
+              "cumulativePercent": 43.05555555555556,
+              "hour": 8,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 9,
+              "cumulativePercent": 48.45679012345679,
+              "hour": 9,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 10,
+              "cumulativePercent": 53.85802469135802,
+              "hour": 10,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 11,
+              "cumulativePercent": 59.25925925925925,
+              "hour": 11,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 35.0,
+              "bin": 12,
+              "cumulativePercent": 64.6604938271605,
+              "hour": 12,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 6.0,
+              "bin": 13,
+              "cumulativePercent": 65.58641975308642,
+              "hour": 13,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 6.0,
+              "bin": 14,
+              "cumulativePercent": 66.51234567901234,
+              "hour": 14,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 3.0,
+              "bin": 15,
+              "cumulativePercent": 66.9753086419753,
+              "hour": 15,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 4.0,
+              "bin": 16,
+              "cumulativePercent": 67.5925925925926,
+              "hour": 16,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 5.0,
+              "bin": 17,
+              "cumulativePercent": 68.3641975308642,
+              "hour": 17,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 1.0,
+              "bin": 18,
+              "cumulativePercent": 68.51851851851852,
+              "hour": 18,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 2.0,
+              "bin": 19,
+              "cumulativePercent": 68.82716049382715,
+              "hour": 19,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 3.0,
+              "bin": 20,
+              "cumulativePercent": 69.29012345679013,
+              "hour": 20,
+              "inCDIWindow": false
+            },
+            {
+              "activity": 56.0,
+              "bin": 21,
+              "cumulativePercent": 77.9320987654321,
+              "hour": 21,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 78.0,
+              "bin": 22,
+              "cumulativePercent": 89.96913580246914,
+              "hour": 22,
+              "inCDIWindow": true
+            },
+            {
+              "activity": 65.0,
+              "bin": 23,
+              "cumulativePercent": 100.0,
+              "hour": 23,
+              "inCDIWindow": true
+            }
+          ],
+          "hoursTo95Percent": 16.0,
+          "onsetBin": 21,
+          "onsetHour": 21.0,
+          "periodHours": 24.0,
+          "thresholds": {
+            "moderate": 0.66,
+            "strong": 0.33
+          },
+          "timeRange95Percent": {
+            "duration": 16.0,
+            "endTime": 13.0,
+            "endTimeFormatted": "13:00",
+            "startTime": 21.0,
+            "startTimeFormatted": "21:00"
+          },
+          "totalActivity": 648.0
+        },
+        "dayIndex": 2,
+        "dayNumber": 3,
+        "features": {
+          "acrophaseHours": 3.438313248387865,
+          "autocorrelationPeak": 0.30084374315143547,
+          "bimodalityScore": 0.4635678391959799,
+          "cdi": 0.6666666666666666,
+          "circularMeanHours": 3.438313248387865,
+          "detectedPeriodHours": 21.0,
+          "interdailyStability": null,
+          "intradailyVariability": 0.5732245753199132,
+          "lowActivityNoiseRatio": 0.004629629629629629,
+          "peakCount": 3.0,
+          "resultantLengthR": 0.27222848913432823
+        },
+        "meta": {
+          "consolidation": "Weak/Absent",
+          "nBins": 24,
+          "nDays": 1,
+          "periodHours": 24.0,
+          "resolutionMinutes": 60,
+          "totalActivity": 648.0
+        },
+        "schemaVersion": "1.0",
+        "vector": [
+          0.6666666666666666,
+          3.438313248387865,
+          0.27222848913432823,
+          "",
+          0.5732245753199132,
+          0.4635678391959799,
+          3.0,
+          0.30084374315143547,
+          21.0,
+          0.004629629629629629
+        ]
+      }
+    ],
+    "rawCdi": {
+      "binsTo95Percent": 17,
+      "cdi": 0.7083333333333334,
+      "consistentStartBin": 1,
+      "consolidation": "Weak/Absent",
+      "consolidationLevel": 2,
+      "filter": {
+        "applied": true,
+        "filteredTotal": 766.6666666666666,
+        "target95": 728.3333333333333,
+        "threshold": 2.0
+      },
+      "hourlyData": [
+        {
+          "activity": 34.666666666666664,
+          "bin": 0,
+          "cumulativePercent": 4.504114335210048,
+          "hour": 0,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 51.333333333333336,
+          "bin": 1,
+          "cumulativePercent": 11.173668254655695,
+          "hour": 1,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 42.0,
+          "bin": 2,
+          "cumulativePercent": 16.630576006929406,
+          "hour": 2,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 31.333333333333332,
+          "bin": 3,
+          "cumulativePercent": 20.701602425292336,
+          "hour": 3,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 47.666666666666664,
+          "bin": 4,
+          "cumulativePercent": 26.89475963620615,
+          "hour": 4,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 26.666666666666668,
+          "bin": 5,
+          "cumulativePercent": 30.35946297098311,
+          "hour": 5,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 27.333333333333332,
+          "bin": 6,
+          "cumulativePercent": 33.9107838891295,
+          "hour": 6,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 48.666666666666664,
+          "bin": 7,
+          "cumulativePercent": 40.233867475097455,
+          "hour": 7,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 43.0,
+          "bin": 8,
+          "cumulativePercent": 45.820701602425295,
+          "hour": 8,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 56.333333333333336,
+          "bin": 9,
+          "cumulativePercent": 53.13988739714163,
+          "hour": 9,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 41.333333333333336,
+          "bin": 10,
+          "cumulativePercent": 58.510177566045904,
+          "hour": 10,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 33.666666666666664,
+          "bin": 11,
+          "cumulativePercent": 62.884365526201826,
+          "hour": 11,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 38.333333333333336,
+          "bin": 12,
+          "cumulativePercent": 67.8648765699437,
+          "hour": 12,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 15.0,
+          "bin": 13,
+          "cumulativePercent": 69.81377219575575,
+          "hour": 13,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 11.666666666666666,
+          "bin": 14,
+          "cumulativePercent": 71.32957990472066,
+          "hour": 14,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 3.0,
+          "bin": 15,
+          "cumulativePercent": 71.71935902988307,
+          "hour": 15,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 4.0,
+          "bin": 16,
+          "cumulativePercent": 72.23906453009961,
+          "hour": 16,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 5.0,
+          "bin": 17,
+          "cumulativePercent": 72.8886964053703,
+          "hour": 17,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 1.0,
+          "bin": 18,
+          "cumulativePercent": 73.01862278042442,
+          "hour": 18,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 2.0,
+          "bin": 19,
+          "cumulativePercent": 73.2784755305327,
+          "hour": 19,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 3.0,
+          "bin": 20,
+          "cumulativePercent": 73.66825465569511,
+          "hour": 20,
+          "inCDIWindow": false
+        },
+        {
+          "activity": 59.666666666666664,
+          "bin": 21,
+          "cumulativePercent": 81.42052836725856,
+          "hour": 21,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 78.0,
+          "bin": 22,
+          "cumulativePercent": 91.55478562148116,
+          "hour": 22,
+          "inCDIWindow": true
+        },
+        {
+          "activity": 65.0,
+          "bin": 23,
+          "cumulativePercent": 100.0,
+          "hour": 23,
+          "inCDIWindow": true
+        }
+      ],
+      "hoursTo95Percent": 17.0,
+      "onsetBin": 21,
+      "onsetHour": 21.0,
+      "periodHours": 24.0,
+      "thresholds": {
+        "moderate": 0.66,
+        "strong": 0.33
+      },
+      "timeRange95Percent": {
+        "duration": 17.0,
+        "endTime": 14.0,
+        "endTimeFormatted": "14:00",
+        "startTime": 21.0,
+        "startTimeFormatted": "21:00"
+      },
+      "totalActivity": 769.6666666666666
+    }
+  },
+  "nDays": 3,
+  "parsed": {
+    "activity": [
+      45.0,
+      65.0,
+      56.0,
+      56.0,
+      54.0,
+      32.0,
+      32.0,
+      56.0,
+      43.0,
+      67.0,
+      54.0,
+      33.0,
+      45.0,
+      33.0,
+      23.0,
+      3.0,
+      4.0,
+      5.0,
+      1.0,
+      2.0,
+      3.0,
+      67.0,
+      78.0,
+      65.0,
+      35.0,
+      65.0,
+      35.0,
+      24.0,
+      54.0,
+      24.0,
+      15.0,
+      45.0,
+      43.0,
+      67.0,
+      35.0,
+      33.0,
+      35.0,
+      6.0,
+      6.0,
+      3.0,
+      4.0,
+      5.0,
+      1.0,
+      2.0,
+      3.0,
+      56.0,
+      78.0,
+      65.0,
+      24.0,
+      24.0,
+      35.0,
+      14.0,
+      35.0,
+      24.0,
+      35.0,
+      45.0,
+      43.0,
+      35.0,
+      35.0,
+      35.0,
+      35.0,
+      6.0,
+      6.0,
+      3.0,
+      4.0,
+      5.0,
+      1.0,
+      2.0,
+      3.0,
+      56.0,
+      78.0,
+      65.0
+    ],
+    "detection": {
+      "days": 3,
+      "resolution": 60
+    }
+  },
+  "periodHours": 24.0,
+  "periodMode": "default",
+  "phaseShiftApplied": false,
+  "phaseShiftAuto": false,
+  "processed": [
+    34.666666666666664,
+    51.333333333333336,
+    42.0,
+    31.333333333333332,
+    47.666666666666664,
+    26.666666666666668,
+    27.333333333333332,
+    48.666666666666664,
+    43.0,
+    56.333333333333336,
+    41.333333333333336,
+    33.666666666666664,
+    38.333333333333336,
+    15.0,
+    11.666666666666666,
+    3.0,
+    4.0,
+    5.0,
+    1.0,
+    2.0,
+    3.0,
+    59.666666666666664,
+    78.0,
+    65.0
+  ],
+  "resolution": 60,
+  "thresholds": {
+    "moderate": 0.66,
+    "strong": 0.33
+  },
+  "version": "4.0.1"
+}
