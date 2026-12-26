@@ -1,3 +1,9 @@
+/**
+ * Purpose:         Type declarations for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Declarations match the WASM and Vite surfaces.
+ * Failure Modes:   Missing declarations fail typecheck. Runtime stays offline.
+ */
 /* tslint:disable */
 /* eslint-disable */
 export function version(): string;

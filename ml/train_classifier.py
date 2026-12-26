@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# Purpose:         Train an offline supervised pattern classifier and export a JSON tree ensemble.
+# Requirement IDs: REQ-GOLDEN
+# Invariants:      Feature schema v1.0 columns stay fixed. Empty cells impute to 0. No calculator runtime dependency.
+# Failure Modes:   Missing columns, labels, or classes exit 2. Invalid JSON input raises ValueError.
 """Offline supervised pattern-classifier training for the CDI Calculator.
 
 Reads the feature schema exported by the app (CSV or JSON), trains a
@@ -26,15 +30,19 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
 SCHEMA_PATH = Path(__file__).resolve().parent / "feature_schema.json"
 
@@ -52,25 +60,27 @@ DEFAULT_FEATURE_NAMES = [
 ]
 
 
-def load_schema():
+def load_schema() -> dict[str, Any]:
     if SCHEMA_PATH.exists():
-        with SCHEMA_PATH.open() as fh:
-            return json.load(fh)
+        with SCHEMA_PATH.open(encoding="utf-8") as fh:
+            payload = json.load(fh)
+        if isinstance(payload, dict):
+            return payload
     return {"schemaVersion": "1.0", "featureNames": DEFAULT_FEATURE_NAMES, "labelColumn": "label"}
 
 
 def read_table(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".json":
-        payload = json.loads(path.read_text())
+        payload = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(payload, dict) and "rows" in payload:
-            return pd.DataFrame(payload["rows"])
+            return pd.DataFrame(payload["rows"])  # type: ignore[no-any-return]
         if isinstance(payload, list):
-            return pd.DataFrame(payload)
+            return pd.DataFrame(payload)  # type: ignore[no-any-return]
         raise ValueError("JSON must be a list of records or an object with a 'rows' array.")
     return pd.read_csv(path)
 
 
-def export_tree(estimator) -> dict:
+def export_tree(estimator: DecisionTreeClassifier | DecisionTreeRegressor) -> dict[str, Any]:
     tree = estimator.tree_
     return {
         "childrenLeft": tree.children_left.tolist(),
@@ -81,7 +91,12 @@ def export_tree(estimator) -> dict:
     }
 
 
-def export_random_forest(model: RandomForestClassifier, classes, feature_names, schema_version) -> dict:
+def export_random_forest(
+    model: RandomForestClassifier,
+    classes: Sequence[Any],
+    feature_names: Sequence[str],
+    schema_version: str,
+) -> dict[str, Any]:
     return {
         "schemaVersion": schema_version,
         "modelType": "random_forest",
@@ -92,8 +107,13 @@ def export_random_forest(model: RandomForestClassifier, classes, feature_names, 
     }
 
 
-def export_gradient_boosting(model: GradientBoostingClassifier, classes, feature_names, schema_version) -> dict:
-    estimators = []
+def export_gradient_boosting(
+    model: GradientBoostingClassifier,
+    classes: Sequence[Any],
+    feature_names: Sequence[str],
+    schema_version: str,
+) -> dict[str, Any]:
+    estimators: list[list[dict[str, Any]]] = []
     for round_estimators in model.estimators_:
         estimators.append([export_tree(est) for est in np.atleast_1d(round_estimators)])
     init_score = [0.0] * len(classes)
@@ -108,7 +128,8 @@ def export_gradient_boosting(model: GradientBoostingClassifier, classes, feature
     }
 
 
-def build_estimator(kind: str, random_state: int):
+def build_estimator(kind: str, random_state: int) -> Pipeline:
+    clf: RandomForestClassifier | GradientBoostingClassifier
     if kind == "random_forest":
         clf = RandomForestClassifier(
             n_estimators=200,
@@ -134,8 +155,7 @@ def build_estimator(kind: str, random_state: int):
     )
 
 
-def main(argv=None) -> int:
-    schema = load_schema()
+def parse_args(argv: Sequence[str] | None, schema: dict[str, Any]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, help="CSV or JSON feature export from the CDI Calculator")
     parser.add_argument("--label-column", default=schema.get("labelColumn", "label"))
@@ -143,9 +163,20 @@ def main(argv=None) -> int:
     parser.add_argument("--folds", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", default="supervised_model.json")
-    args = parser.parse_args(argv)
+    return parser.parse_args(argv)
 
-    feature_names = schema.get("featureNames", DEFAULT_FEATURE_NAMES)
+
+def feature_names_from_schema(schema: dict[str, Any]) -> list[str]:
+    names = schema.get("featureNames", DEFAULT_FEATURE_NAMES)
+    if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+        return list(DEFAULT_FEATURE_NAMES)
+    return [str(name) for name in names]
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    schema = load_schema()
+    args = parse_args(argv, schema)
+    feature_names = feature_names_from_schema(schema)
     frame = read_table(Path(args.input))
     missing = [name for name in feature_names if name not in frame.columns]
     if missing:
@@ -168,18 +199,20 @@ def main(argv=None) -> int:
 
     x = labeled[feature_names].apply(pd.to_numeric, errors="coerce")
     y = labeled[args.label_column].astype(str)
+    classes: npt.NDArray[Any]
+    y_idx: npt.NDArray[np.intp]
     classes, y_idx = np.unique(y, return_inverse=True)
     if len(classes) < 2:
         print("ERROR: need at least two classes in the label column.", file=sys.stderr)
         return 2
 
     min_class = int(np.min(np.bincount(y_idx)))
-    folds = max(2, min(args.folds, min_class))
-    pipeline = build_estimator(args.model, args.seed)
-    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=args.seed)
+    folds = max(2, min(int(args.folds), min_class))
+    pipeline = build_estimator(str(args.model), int(args.seed))
+    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=int(args.seed))
     y_pred = cross_val_predict(pipeline, x, y, cv=cv)
-    macro_f1 = f1_score(y, y_pred, average="macro")
-    labels = list(classes)
+    macro_f1 = float(f1_score(y, y_pred, average="macro"))
+    labels = [str(item) for item in classes]
     matrix = confusion_matrix(y, y_pred, labels=labels)
 
     print(f"Rows: {len(labeled)}  Classes: {labels}  Folds: {folds}")
@@ -191,10 +224,11 @@ def main(argv=None) -> int:
 
     pipeline.fit(x, y)
     clf = pipeline.named_steps["clf"]
+    schema_version = str(schema.get("schemaVersion", "1.0"))
     if args.model == "random_forest":
-        payload = export_random_forest(clf, clf.classes_, feature_names, schema.get("schemaVersion", "1.0"))
+        payload = export_random_forest(clf, clf.classes_, feature_names, schema_version)
     else:
-        payload = export_gradient_boosting(clf, clf.classes_, feature_names, schema.get("schemaVersion", "1.0"))
+        payload = export_gradient_boosting(clf, clf.classes_, feature_names, schema_version)
 
     payload["metrics"] = {
         "macroF1": float(macro_f1),
@@ -209,7 +243,7 @@ def main(argv=None) -> int:
     )
 
     out = Path(args.output)
-    out.write_text(json.dumps(payload, indent=2))
+    out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {out.resolve()}")
     return 0
 

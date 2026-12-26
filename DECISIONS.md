@@ -16,7 +16,7 @@ The convention bans GPL and AGPL for GovCon deliverables. This repository is a p
 Status: accepted
 Date: 2026-12-26
 
-V5 uses Verification Tier 1 Standard. Kani and Verus are out of scope. Golden lock, unit/integration/edge tests, clippy, audit, deny, SAST, parser edge coverage, and reviewer gates are the ship evidence. `cargo-fuzz` needs nightly; `tests/edge/parsers.rs` is the stable-toolchain stand-in.
+V5 uses Verification Tier 1 Standard. Kani and Verus are out of scope. Golden lock, unit/integration/edge tests, clippy, audit, deny, SAST, cargo-fuzz parser targets, and reviewer gates are the ship evidence. `tests/edge/parsers.rs` stays as additional stable-toolchain coverage.
 
 ## ADR-003 Extra directories crates/ and src-tauri/
 
@@ -42,3 +42,24 @@ Date: 2026-12-26
 `serde_json::to_value` keeps original f64 bits. Parsing a golden file reconstructs f64 from decimal text, so last-digit JSON numbers can differ by 1 ULP even when the engine is unchanged. Golden lock serializes the live result to JSON text and parses it before comparison.
 
 Windows and Linux libm can also differ by 1-2 ULP on ML sin/cos features, including last digits inside the ML CSV export string. CDI, period, and consolidation stay exact. ML golden comparison allows 1e-12 relative drift on those floats. That bound is far tighter than a real algorithm change.
+
+## ADR-006 Duplicate crate skip list
+
+Status: accepted
+Date: 2026-12-26
+
+`deny.toml` sets `multiple-versions = "deny"`. The Tauri and Excel dependency graph still pulls more than one version of `base64`, `cfb`, `getrandom`, `miniz_oxide`, `r-efi`, `syn`, `system-deps`, `thiserror`, `thiserror-impl`, `windows-link`, and `windows-sys`. Those crate names are the skip list. No other duplicates are allowed.
+
+## ADR-007 Macro-generated unsafe in WASM and Tauri
+
+Status: accepted
+Date: 2026-12-26
+
+`cdi-core` and `cdi-cli` use `#![forbid(unsafe_code)]`. `cdi-wasm` and the Tauri adapter use `#![deny(unsafe_code)]` because `wasm-bindgen` and Tauri macros expand `unsafe` blocks. Hand-written `unsafe` remains denied.
+
+## ADR-008 cargo-fuzz outside the product workspace
+
+Status: accepted
+Date: 2026-12-26
+
+Parser fuzz targets live in `fuzz/` and are excluded from the product workspace. `cargo-fuzz` needs nightly. The product pin stays Rust 1.101.0. CI job `parser-fuzz` runs 2000 iterations per target: `parse_activity`, `parse_workbook`, `parse_baseline`, and `load_supervised`. `tests/edge/parsers.rs` remains.

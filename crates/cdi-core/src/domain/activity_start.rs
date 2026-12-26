@@ -1,3 +1,8 @@
+// Purpose:         activity_start.rs for CDI Calculator V5.
+// Requirement IDs: REQ-EXCEL, REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Consistent activity-onset detection (v3.3.0 helper).
 //! Reference only — it does not change the circular CDI value.
 

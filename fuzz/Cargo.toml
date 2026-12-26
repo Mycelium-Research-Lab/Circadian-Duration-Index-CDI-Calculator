@@ -1,0 +1,49 @@
+# Purpose:         cargo-fuzz workspace for CDI parser targets. Not a product crate.
+# Requirement IDs: REQ-EXCEL, REQ-BASELINE, REQ-GOLDEN
+# Invariants:      This crate stays outside the product workspace. Nightly is required.
+# Failure Modes:   A parser panic fails the fuzz run. Product builds do not compile this crate.
+
+[package]
+name = "cdi-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cdi-core = { path = "../crates/cdi-core" }
+serde_json = "1.0.157"
+
+[[bin]]
+name = "parse_activity"
+path = "fuzz_targets/parse_activity.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_workbook"
+path = "fuzz_targets/parse_workbook.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "parse_baseline"
+path = "fuzz_targets/parse_baseline.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "load_supervised"
+path = "fuzz_targets/load_supervised.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
+members = ["."]

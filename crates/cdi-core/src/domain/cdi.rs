@@ -1,3 +1,8 @@
+// Purpose:         cdi.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Circular Circadian Duration Index (paper Algorithms 1–2 / v3.3.0 calculator).
 //!
 //! `CDI = (minimum consecutive bins to reach 95% of filtered activity) / N`
@@ -185,6 +190,31 @@ fn classify_consolidation(cdi: f64, strong_threshold: f64, moderate_threshold: f
     }
 }
 
+fn hourly_bins(
+    normalized: &[f64],
+    optimal_start: usize,
+    min_bins: usize,
+    total_activity: f64,
+    resolution: u32,
+) -> Vec<HourlyBin> {
+    let n = normalized.len();
+    let mut hourly_data = Vec::with_capacity(n);
+    let mut cum_sum = 0.0;
+    for (i, &activity) in normalized.iter().enumerate().take(n) {
+        let hour = ((i as f64 * f64::from(resolution)) / 60.0) % 24.0;
+        let in_cdi_window = is_bin_in_window(i, optimal_start, min_bins, n);
+        cum_sum += activity;
+        hourly_data.push(HourlyBin {
+            bin: i,
+            hour: js_round(hour) as i32,
+            activity,
+            in_cdi_window,
+            cumulative_percent: (cum_sum / total_activity) * 100.0,
+        });
+    }
+    hourly_data
+}
+
 pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiResult> {
     if activity_data.is_empty() {
         return None;
@@ -218,20 +248,13 @@ pub fn calculate_cdi(activity_data: &[f64], options: CdiOptions) -> Option<CdiRe
     let end_clock = end_time % 24.0;
     let consolidation = classify_consolidation(cdi, options.strong_threshold, options.moderate_threshold);
 
-    let mut hourly_data = Vec::with_capacity(n);
-    let mut cum_sum = 0.0;
-    for (i, &activity) in normalized.iter().enumerate() {
-        let hour = ((i as f64 * f64::from(options.resolution)) / 60.0) % 24.0;
-        let in_cdi_window = is_bin_in_window(i, search.optimal_start, search.min_bins, n);
-        cum_sum += activity;
-        hourly_data.push(HourlyBin {
-            bin: i,
-            hour: js_round(hour) as i32,
-            activity,
-            in_cdi_window,
-            cumulative_percent: (cum_sum / total_activity) * 100.0,
-        });
-    }
+    let hourly_data = hourly_bins(
+        &normalized,
+        search.optimal_start,
+        search.min_bins,
+        total_activity,
+        options.resolution,
+    );
 
     let duration = end_clock - start_clock
         + if end_clock < start_clock {

@@ -1,3 +1,7 @@
+// Purpose:         mod.rs for CDI Calculator V5.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Application façade: typed commands consumed by Tauri IPC and the WASM fallback.
 
 mod csv;

@@ -1,3 +1,8 @@
+// Purpose:         mod.rs for CDI Calculator V5.
+// Requirement IDs: REQ-BASELINE
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Comparison
 //! Baseline serialize, deserialize, and compare. No disk I/O.
 
 use serde::{Deserialize, Serialize};

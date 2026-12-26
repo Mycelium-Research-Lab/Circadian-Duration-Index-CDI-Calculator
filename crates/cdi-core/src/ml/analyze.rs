@@ -1,3 +1,7 @@
+// Purpose:         analyze.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Orchestrates offline ML analysis for a parsed activity recording.
 
 use serde::{Deserialize, Serialize};

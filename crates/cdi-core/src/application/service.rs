@@ -1,3 +1,7 @@
+// Purpose:         service.rs for CDI Calculator V5.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Typed analysis commands (Tauri IPC / WASM JSON).
 
 use serde::{Deserialize, Serialize};
@@ -144,7 +148,7 @@ pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, Doma
     let moderate = request
         .moderate_threshold
         .unwrap_or(crate::domain::DEFAULT_MODERATE_THRESHOLD);
-    let _ = ThresholdCalibration::try_new(strong, moderate)?;
+    ThresholdCalibration::try_new(strong, moderate)?;
 
     let period_hours = request.period_hours.unwrap_or(24.0);
     let multi_day = n_days > 1;

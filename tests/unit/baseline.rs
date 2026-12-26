@@ -1,3 +1,7 @@
+// Purpose:         baseline.rs for CDI Calculator V5.
+// Requirement IDs: REQ-BASELINE
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 use cdi_core::{
     analyze_activity, baseline_from_result, compare_baseline, parse_baseline_json, AnalyzeRequest,
     BaselineFromResultRequest, BaselineSettings, CompareBaselineRequest,

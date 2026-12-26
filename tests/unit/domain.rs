@@ -1,3 +1,7 @@
+// Purpose:         domain.rs for CDI Calculator V5.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 use cdi_core::domain::DetectedPeriod;
 use cdi_core::{
     apply_bottom5_percent_filter, autocorrelation_peak, calculate_cdi, compute_phase_shift_hours, compute_shift_bins,

@@ -1,3 +1,9 @@
+/**
+ * Purpose:         App.test.tsx for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+ * Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+ */
 import type { Mock } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

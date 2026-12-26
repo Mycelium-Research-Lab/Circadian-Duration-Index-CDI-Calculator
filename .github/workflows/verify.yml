@@ -35,8 +35,16 @@ jobs:
       - name: Install audit, deny, and SBOM tools
         run: cargo install cargo-audit cargo-deny cargo-cyclonedx --locked
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
       - name: Install frontend dependencies
         run: npm ci
+
+      - name: Install Python lint tools
+        run: python -m pip install ruff mypy pandas numpy scikit-learn
 
       - name: Cargo fmt
         run: cargo fmt --all -- --check
@@ -59,8 +67,17 @@ jobs:
       - name: Frontend tests
         run: npm test
 
+      - name: Headers
+        run: node scripts/check-headers.mjs
+
       - name: TREE.md
         run: node scripts/check-tree.mjs
+
+      - name: Ruff
+        run: ruff check ml/train_classifier.py
+
+      - name: Mypy
+        run: mypy --strict ml/train_classifier.py
 
       - name: SBOM
         run: |
@@ -69,3 +86,24 @@ jobs:
           cp src-tauri/cdi-calculator.json sbom/cdi-calculator.cdx.json
           cp crates/cdi-core/cdi-calculator.json sbom/cdi-core.cdx.json
           test -s sbom/cdi-calculator.cdx.json
+
+  parser-fuzz:
+    name: Parser fuzz
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup nightly Rust
+        uses: dtolnay/rust-toolchain@nightly
+
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
+
+      - name: Fuzz parsers
+        working-directory: fuzz
+        run: |
+          cargo fuzz run parse_activity -- -runs=2000
+          cargo fuzz run parse_workbook -- -runs=2000
+          cargo fuzz run parse_baseline -- -runs=2000
+          cargo fuzz run load_supervised -- -runs=2000

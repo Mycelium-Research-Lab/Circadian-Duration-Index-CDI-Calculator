@@ -38,7 +38,10 @@
   .env-strip, .env-left, .env-actions, .ws-head, .ws-actions { flex-wrap: wrap; }
   .footer-note { flex-wrap: wrap; }
   .data-area { white-space: pre-wrap; overflow-x: auto; max-width: 100%; }
-  table, .art-table { display: block; overflow-x: auto; max-width: 100%; }
+  table { display: block; overflow: auto; max-width: 100%; }
+  .art-table { display: block; overflow: auto; max-width: 100%; }
+  .art-table table { display: table; overflow: visible; max-width: none; }
+  .ml-grid, .ml-col, .card { min-width: 0; max-width: 100%; }
   .clusters, .daily, .art-stats { grid-template-columns: 1fr; }
 }
 .chart-scroll-hint { display: none; margin: 0; padding: 8px 18px 0; font-size: 12px; color: var(--ink-muted); }
@@ -47,7 +50,7 @@
 }
 @media (max-width: 480px) {
   .kpis { grid-template-columns: 1fr; }
-  .layout, .sidebar, .workspace, .card { max-width: 100%; }
+  .layout, .sidebar, .workspace, .card { max-width: 100%; min-width: 0; }
   .layout { padding: 12px; }
   .btn-row { grid-template-columns: 1fr; }
   .scale-row { grid-template-columns: minmax(0, 92px) 48px 62px minmax(0, 1fr); }

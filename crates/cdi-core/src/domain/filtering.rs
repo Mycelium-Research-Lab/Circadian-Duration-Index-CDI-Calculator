@@ -1,3 +1,8 @@
+// Purpose:         filtering.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Bottom 5% activity filtering (paper Algorithm 1 / v3.3.0 calculator).
 //!
 //! Sort A, T = A_sorted[floor(0.05 * n)], then keep a_i only if a_i > T.

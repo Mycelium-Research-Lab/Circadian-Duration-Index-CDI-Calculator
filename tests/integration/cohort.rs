@@ -1,3 +1,7 @@
+// Purpose:         cohort.rs for CDI Calculator V5.
+// Requirement IDs: REQ-COHORT
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 use cdi_core::intake::{CohortSubject, SkipRecord};
 use cdi_core::{
     analyze_activity, parse_activity_input, score_cohort, AnalyzeRequest, CohortSettings, ScoreCohortRequest,

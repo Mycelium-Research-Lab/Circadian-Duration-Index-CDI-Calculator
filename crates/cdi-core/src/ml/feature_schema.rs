@@ -1,3 +1,8 @@
+// Purpose:         feature_schema.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: ML
 //! Feature schema v1.0 names, descriptions, and extracted-feature types.
 
 use serde::{Deserialize, Serialize};

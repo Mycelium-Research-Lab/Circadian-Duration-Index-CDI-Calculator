@@ -27,5 +27,11 @@ Thumbs.db
 
 .superpowers/
 docs/superpowers/
+fuzz/target/
+fuzz/corpus/
+fuzz/artifacts/
+.mypy_cache/
+.ruff_cache/
+.venv/
 crates/*/cdi-calculator.json
 src-tauri/cdi-calculator.json

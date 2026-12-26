@@ -3,7 +3,7 @@
  * Compile crates/cdi-wasm to a browser-loadable ES module in src/wasm/.
  */
 import { execSync, spawnSync } from 'node:child_process';
-import { mkdirSync, existsSync } from 'node:fs';
+import { mkdirSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,4 +42,22 @@ if (bindgen.status !== 0) {
 }
 
 run('wasm-bindgen', [wasmPath, '--target', 'web', '--out-dir', outDir, '--out-name', 'cdi_wasm']);
+
+const dtsPath = resolve(outDir, 'cdi_wasm.d.ts');
+if (existsSync(dtsPath)) {
+  const text = readFileSync(dtsPath, 'utf8');
+  if (!text.split('\n').slice(0, 20).some((line) => line.includes('Purpose:'))) {
+    writeFileSync(
+      dtsPath,
+      `/**
+ * Purpose:         Type declarations for CDI Calculator V5.
+ * Requirement IDs: REQ-SURFACES
+ * Invariants:      Declarations match the WASM and Vite surfaces.
+ * Failure Modes:   Missing declarations fail typecheck. Runtime stays offline.
+ */
+${text}`,
+    );
+  }
+}
+
 console.log(`WASM bindings written to ${outDir}`);

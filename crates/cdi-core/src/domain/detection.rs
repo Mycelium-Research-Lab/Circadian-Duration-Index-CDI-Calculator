@@ -1,3 +1,8 @@
+// Purpose:         detection.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Auto-detect time resolution and day count; normalize to a circadian period.
 
 use serde::{Deserialize, Serialize};

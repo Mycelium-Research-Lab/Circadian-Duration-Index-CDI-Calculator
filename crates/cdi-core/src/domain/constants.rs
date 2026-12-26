@@ -1,3 +1,8 @@
+// Purpose:         constants.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Circadian Duration Index domain constants (Richardson et al., 2023).
 
 pub const DEFAULT_STRONG_THRESHOLD: f64 = 0.33;

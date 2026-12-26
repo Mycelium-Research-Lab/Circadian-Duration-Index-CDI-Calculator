@@ -1,3 +1,8 @@
+// Purpose:         phase_shift.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Free-running phase shift: Δφ = τ − 24 h (paper §4.4).
 
 use super::constants::STANDARD_PERIOD_HOURS;

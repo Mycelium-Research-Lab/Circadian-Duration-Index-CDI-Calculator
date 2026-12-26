@@ -1,3 +1,7 @@
+// Purpose:         supervised.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Pure-Rust JSON loader/evaluator for models exported by `ml/train_classifier.py`.
 
 use serde::{Deserialize, Serialize};
@@ -269,7 +273,10 @@ pub fn infer_supervised(
                     .as_array()
                     .is_some_and(|a| a.first().map(serde_json::Value::is_array).unwrap_or(false))
                 {
-                    parse_coef_row(&coef.as_array().unwrap()[0])
+                    coef.as_array()
+                        .and_then(|rows| rows.first())
+                        .map(parse_coef_row)
+                        .unwrap_or_default()
                 } else {
                     parse_coef_row(coef)
                 };

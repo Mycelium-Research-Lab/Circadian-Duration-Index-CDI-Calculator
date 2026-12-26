@@ -1,3 +1,7 @@
+// Purpose:         surfaces.rs for CDI Calculator V5.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Same cdi-core commands that Pages WASM, Tauri IPC, and the CLI call.
 
 use cdi_core::{

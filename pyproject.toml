@@ -1,0 +1,34 @@
+# Purpose:         Pin ruff and mypy for the offline ML training scaffold.
+# Requirement IDs: REQ-GOLDEN
+# Invariants:      ml/train_classifier.py stays typed. The calculator runtime has no Python dependency.
+# Failure Modes:   ruff or mypy --strict failures block CI.
+
+[project]
+name = "cdi-ml-scaffold"
+version = "5.0.0"
+description = "Offline supervised pattern-classifier training for the CDI Calculator"
+requires-python = ">=3.10"
+dependencies = [
+  "scikit-learn>=1.3",
+  "numpy>=1.24",
+  "pandas>=2.0",
+]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+src = ["ml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+files = ["ml/train_classifier.py"]
+
+[[tool.mypy.overrides]]
+module = ["sklearn", "sklearn.*"]
+ignore_missing_imports = true

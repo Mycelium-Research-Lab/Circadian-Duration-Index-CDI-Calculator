@@ -1,3 +1,7 @@
+// Purpose:         mod.rs for CDI Calculator V5.
+// Requirement IDs: REQ-COHORT
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Cohort scoring with shared settings, baseline drift, and skip list.
 
 use serde::{Deserialize, Serialize};

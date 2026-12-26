@@ -1,3 +1,7 @@
+// Purpose:         ml.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 use cdi_core::ml::{
     characterize_pattern, cusum_change_points, detect_artifacts, extract_features, infer_supervised, kmeans,
     load_supervised_model, suggest_adaptive_thresholds, track_longitudinal, CircadianFeatures, PerDayFeatures,

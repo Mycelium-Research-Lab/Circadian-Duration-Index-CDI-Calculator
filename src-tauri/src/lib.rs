@@ -1,3 +1,10 @@
+#![deny(warnings)]
+// Purpose:         lib.rs for CDI Calculator V5.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+#![deny(unsafe_code)]
+
 use cdi_core::{
     analyze_activity as core_analyze, build_report, compare_baseline as core_compare, detect_artifacts_command,
     evaluate_supervised_model as core_eval, export_report as core_export, parse_activity_input, parse_baseline_json,
@@ -125,7 +132,7 @@ fn parse_baseline(text: String) -> Result<cdi_core::BaselineRecord, String> {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run() {
+pub fn run() -> Result<(), String> {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             app_version,
@@ -145,5 +152,5 @@ pub fn run() {
             parse_baseline,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running CDI Calculator");
+        .map_err(|e| e.to_string())
 }

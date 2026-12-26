@@ -1,3 +1,7 @@
+// Purpose:         prng.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Seeded PRNG (Mulberry32) matching `src/ml/prng.js` for Isolation Forest / k-means.
 
 use crate::domain::{js_imul, js_ushr};

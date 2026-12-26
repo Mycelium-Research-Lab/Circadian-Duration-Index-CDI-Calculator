@@ -1,3 +1,7 @@
+// Purpose:         feature_extract.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Circadian feature extraction matching feature schema v1.0.
 
 use crate::domain::{

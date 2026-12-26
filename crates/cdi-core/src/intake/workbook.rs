@@ -1,3 +1,8 @@
+// Purpose:         workbook.rs for CDI Calculator V5.
+// Requirement IDs: REQ-EXCEL, REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Intake
 //! Excel workbook parser for single-recording and cohort layouts.
 
 use std::io::Cursor;
@@ -106,6 +111,9 @@ fn load_sheets(bytes: &[u8]) -> Result<Vec<SheetTable>, DomainError> {
     let mut workbook =
         open_workbook_auto_from_rs(cursor).map_err(|e| DomainError::invalid(format!("unreadable workbook: {e}")))?;
     let names = workbook.sheet_names().to_vec();
+    if names.len() > MAX_WORKBOOK_SHEETS {
+        return Err(DomainError::invalid("workbook exceeds the sheet bound"));
+    }
     let mut sheets = Vec::new();
     for name in names {
         let range = workbook
@@ -119,7 +127,10 @@ fn load_sheets(bytes: &[u8]) -> Result<Vec<SheetTable>, DomainError> {
         if headers.iter().all(|h| h.trim().is_empty()) {
             continue;
         }
-        let rows: Vec<Vec<String>> = rows_iter.map(|row| row.iter().map(cell_text).collect()).collect();
+        let rows: Vec<Vec<String>> = rows_iter
+            .take(MAX_WORKBOOK_ROWS)
+            .map(|row| row.iter().map(cell_text).collect())
+            .collect();
         if rows.is_empty() && headers.iter().all(|h| h.trim().is_empty()) {
             continue;
         }
@@ -148,15 +159,22 @@ fn detect_layout(sheets: &[SheetTable]) -> LayoutHint {
     LayoutHint::Single
 }
 
+fn require_header(headers: &[String], name: &str) -> Result<usize, DomainError> {
+    header_index(headers, name).ok_or_else(|| DomainError::invalid(format!("missing header {name}. {LAYOUT_DOC}")))
+}
+
+const MAX_WORKBOOK_SHEETS: usize = 256;
+const MAX_WORKBOOK_ROWS: usize = 1_000_000;
+
 fn parse_single_sheet(sheet: &SheetTable, subject_id: &str) -> Result<CohortSubject, DomainError> {
     let activity = if is_clocklab(&sheet.headers) && !is_two_column(&sheet.headers) {
-        let d1 = header_index(&sheet.headers, "day 1").unwrap();
-        let d2 = header_index(&sheet.headers, "day 2").unwrap();
-        let d3 = header_index(&sheet.headers, "day 3").unwrap();
+        let d1 = require_header(&sheet.headers, "day 1")?;
+        let d2 = require_header(&sheet.headers, "day 2")?;
+        let d3 = require_header(&sheet.headers, "day 3")?;
         clocklab_series(&sheet.rows, d1, d2, d3)
     } else if is_two_column(&sheet.headers) {
-        let t = header_index(&sheet.headers, "time").unwrap();
-        let a = header_index(&sheet.headers, "activity").unwrap();
+        let t = require_header(&sheet.headers, "time")?;
+        let a = require_header(&sheet.headers, "activity")?;
         let pairs: Vec<(String, String)> = sheet
             .rows
             .iter()
@@ -241,9 +259,9 @@ fn parse_long(sheet: &SheetTable) -> Result<WorkbookParse, DomainError> {
             "cohort-id-long requires subject_id, time, and activity. {LAYOUT_DOC}"
         )));
     }
-    let id_col = header_index(&sheet.headers, "subject_id").unwrap();
-    let t = header_index(&sheet.headers, "time").unwrap();
-    let a = header_index(&sheet.headers, "activity").unwrap();
+    let id_col = require_header(&sheet.headers, "subject_id")?;
+    let t = require_header(&sheet.headers, "time")?;
+    let a = require_header(&sheet.headers, "activity")?;
     let mut subjects = Vec::new();
     let mut skipped = Vec::new();
     let mut claimed = Vec::new();
@@ -277,10 +295,10 @@ fn parse_wide(sheet: &SheetTable) -> Result<WorkbookParse, DomainError> {
     let mut skipped = Vec::new();
     let mut claimed = Vec::new();
     if is_wide_day(&sheet.headers) {
-        let id_col = header_index(&sheet.headers, "subject_id").unwrap();
-        let d1 = header_index(&sheet.headers, "day 1").unwrap();
-        let d2 = header_index(&sheet.headers, "day 2").unwrap();
-        let d3 = header_index(&sheet.headers, "day 3").unwrap();
+        let id_col = require_header(&sheet.headers, "subject_id")?;
+        let d1 = require_header(&sheet.headers, "day 1")?;
+        let d2 = require_header(&sheet.headers, "day 2")?;
+        let d3 = require_header(&sheet.headers, "day 3")?;
         for id in group_ids(sheet, id_col) {
             let rows: Vec<Vec<String>> = sheet
                 .rows

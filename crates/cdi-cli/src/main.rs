@@ -1,3 +1,10 @@
+#![deny(warnings)]
+// Purpose:         main.rs for CDI Calculator V5.
+// Requirement IDs: REQ-SURFACES
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+#![forbid(unsafe_code)]
+
 use std::env;
 use std::fs;
 use std::io::{self, Read};
@@ -242,7 +249,10 @@ fn main() -> ExitCode {
         }) {
             Ok(result) => {
                 if json || pdf_path.is_none() {
-                    println!("{}", serde_json::to_string_pretty(&result).unwrap_or_default());
+                    match serde_json::to_string_pretty(&result) {
+                        Ok(text) => println!("{text}"),
+                        Err(err) => return fail(err.to_string(), 1),
+                    }
                 }
                 if let Some(path) = pdf_path {
                     if let Err(e) = write_pdf(
@@ -308,7 +318,10 @@ fn main() -> ExitCode {
                 .ok()
             });
             if json || pdf_path.is_none() {
-                println!("{}", serde_json::to_string_pretty(&response).unwrap_or_default());
+                match serde_json::to_string_pretty(&response) {
+                    Ok(text) => println!("{text}"),
+                    Err(err) => return fail(err.to_string(), 1),
+                }
             }
             if let Some(path) = pdf_path {
                 if let Err(e) = write_pdf(

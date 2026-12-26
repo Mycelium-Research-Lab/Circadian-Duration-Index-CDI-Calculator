@@ -1,3 +1,8 @@
+// Purpose:         mod.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Bounded Context: Scoring
 //! Circadian domain: value objects and paper-faithful algorithms.
 //!
 //! This module has zero UI, Tauri, or network dependencies.

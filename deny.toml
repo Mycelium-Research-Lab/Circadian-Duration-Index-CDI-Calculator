@@ -33,9 +33,22 @@ exceptions = [
 ]
 
 [bans]
-multiple-versions = "warn"
+multiple-versions = "deny"
 wildcards = "deny"
 highlight = "all"
+skip = [
+  { name = "base64" },
+  { name = "cfb" },
+  { name = "getrandom" },
+  { name = "miniz_oxide" },
+  { name = "r-efi" },
+  { name = "syn" },
+  { name = "system-deps" },
+  { name = "thiserror" },
+  { name = "thiserror-impl" },
+  { name = "windows-link" },
+  { name = "windows-sys" },
+]
 
 [sources]
 unknown-registry = "deny"

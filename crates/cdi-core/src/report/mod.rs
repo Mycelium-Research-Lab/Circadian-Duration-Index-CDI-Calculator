@@ -1,3 +1,7 @@
+// Purpose:         mod.rs for CDI Calculator V5.
+// Requirement IDs: REQ-PDF
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Report model and PDF bytes from the same result model as on-screen scores.
 
 mod pdf;
@@ -101,17 +105,18 @@ pub fn build_report(request: BuildReportRequest) -> ReportModel {
             baseline_note,
         };
     }
-    let response = request
-        .response
-        .expect("single-subject report requires a scored response");
+    let subjects = match request.response.as_ref() {
+        Some(response) => vec![subject_from_response(
+            request.subject_id.unwrap_or_else(|| "subject".into()),
+            response,
+        )],
+        None => Vec::new(),
+    };
     ReportModel {
         title: "CDI lab report".into(),
         methods_note,
         cohort_cover: false,
-        subjects: vec![subject_from_response(
-            request.subject_id.unwrap_or_else(|| "subject".into()),
-            &response,
-        )],
+        subjects,
         skipped: Vec::new(),
         baseline_note,
     }

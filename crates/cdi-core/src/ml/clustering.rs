@@ -1,3 +1,7 @@
+// Purpose:         clustering.rs for CDI Calculator V5.
+// Requirement IDs: REQ-GOLDEN
+// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
+// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
 //! Seeded k-means++ (k=3) adaptive threshold clustering.
 
 use serde::{Deserialize, Serialize};
@@ -290,13 +294,13 @@ pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>
         };
     }
 
-    let strong_mean = occupied[0].mean_cdi.unwrap();
+    let strong_mean = occupied[0].mean_cdi.unwrap_or(0.0);
     let mid_mean = if occupied.len() == 3 {
-        occupied[1].mean_cdi.unwrap()
+        occupied[1].mean_cdi.unwrap_or(strong_mean)
     } else {
-        occupied[0].mean_cdi.unwrap()
+        occupied[0].mean_cdi.unwrap_or(strong_mean)
     };
-    let weak_mean = occupied.last().unwrap().mean_cdi.unwrap();
+    let weak_mean = occupied.last().and_then(|g| g.mean_cdi).unwrap_or(strong_mean);
 
     let mut strong = round4((strong_mean + mid_mean) / 2.0);
     let mut moderate = round4((mid_mean + weak_mean) / 2.0);
