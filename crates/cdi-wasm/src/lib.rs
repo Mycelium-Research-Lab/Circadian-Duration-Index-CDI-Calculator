@@ -1,8 +1,8 @@
 #![deny(warnings)]
-// Purpose:         lib.rs for CDI Calculator V5.
+// Purpose:         Expose cdi-core analysis commands to the browser WASM fallback.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      WASM scoring matches CLI and desktop results. The module stays offline.
+// Failure Modes:   Engine errors return as strings. Invalid JSON fails closed.
 #![deny(unsafe_code)]
 
 //! Browser fallback: the same `cdi-core` engine compiled to WebAssembly.

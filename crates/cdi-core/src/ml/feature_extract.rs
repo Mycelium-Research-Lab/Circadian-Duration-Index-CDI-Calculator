@@ -1,7 +1,7 @@
-// Purpose:         feature_extract.rs for CDI Calculator V5.
+// Purpose:         Extract schema v1 circadian features from activity and optional day series.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Feature names and vector order stay locked to feature_schema.json.
+// Failure Modes:   Missing CDI stays null in the export vector. Empty activity yields zeroed features.
 //! Circadian feature extraction matching feature schema v1.0.
 
 use crate::domain::{
@@ -205,25 +205,27 @@ impl Default for FeatureOptions {
     }
 }
 
-pub fn extract_features(activity: &[f64], options: FeatureOptions) -> ExtractedFeatures {
+fn resolved_day_series(activity: &[f64], options: &FeatureOptions) -> Option<Vec<Vec<f64>>> {
     let mut day_series = options.day_series.clone();
     if day_series.is_none() && options.n_days > 1 && activity.len() % options.n_days as usize == 0 {
         day_series = split_into_days(activity, options.n_days).ok();
     }
+    day_series
+}
 
-    let series_for_cdi: Vec<f64> = if let Some(ref days) = day_series {
-        if days.len() > 1 && options.use_average_for_cdi {
-            mean_profile(days)
-        } else {
-            activity.to_vec()
+fn series_for_cdi(activity: &[f64], day_series: &Option<Vec<Vec<f64>>>, use_average: bool) -> Vec<f64> {
+    if let Some(days) = day_series {
+        if days.len() > 1 && use_average {
+            return mean_profile(days);
         }
-    } else {
-        activity.to_vec()
-    };
+    }
+    activity.to_vec()
+}
 
-    let cdi_result = options.cdi_result.clone().or_else(|| {
+fn cdi_for_features(options: &FeatureOptions, series: &[f64]) -> Option<CdiResult> {
+    options.cdi_result.clone().or_else(|| {
         calculate_cdi(
-            &series_for_cdi,
+            series,
             CdiOptions {
                 resolution: options.resolution,
                 period_hours: options.period_hours,
@@ -232,50 +234,20 @@ pub fn extract_features(activity: &[f64], options: FeatureOptions) -> ExtractedF
                 apply_bottom5_filter: true,
             },
         )
-    });
+    })
+}
 
-    let profile = series_for_cdi.as_slice();
-    let (acrophase, r) = circular_mean_and_r(profile, options.period_hours);
-    let iv_series: Vec<f64> = if options.n_days > 1 {
-        if let Some(ref days) = day_series {
-            days.iter().flatten().copied().collect()
-        } else {
-            profile.to_vec()
+fn flattened_or_profile(n_days: u32, day_series: &Option<Vec<Vec<f64>>>, profile: &[f64]) -> Vec<f64> {
+    if n_days > 1 {
+        if let Some(days) = day_series {
+            return days.iter().flatten().copied().collect();
         }
-    } else {
-        profile.to_vec()
-    };
-    let iv = intradaily_variability(&iv_series);
-    let is = day_series.as_ref().and_then(|d| interdaily_stability(d));
-    let bimodality_score = circadian_bimodality_score(profile);
-    let peak_count = count_activity_peaks(profile, 0.15) as f64;
-    let auto_series: Vec<f64> = if options.n_days > 1 {
-        if let Some(ref days) = day_series {
-            days.iter().flatten().copied().collect()
-        } else {
-            profile.to_vec()
-        }
-    } else {
-        profile.to_vec()
-    };
-    let (period_hours, peak, _) = autocorrelation_peak(&auto_series, options.resolution, None, None);
-    let noise = low_activity_noise_ratio(profile);
+    }
+    profile.to_vec()
+}
 
-    let features = CircadianFeatures {
-        cdi: cdi_result.as_ref().map(|r| r.cdi),
-        acrophase_hours: acrophase,
-        circular_mean_hours: acrophase,
-        resultant_length_r: r,
-        interdaily_stability: is,
-        intradaily_variability: iv,
-        bimodality_score,
-        peak_count,
-        autocorrelation_peak: peak,
-        detected_period_hours: period_hours,
-        low_activity_noise_ratio: noise,
-    };
-
-    let vector = vec![
+fn feature_vector(features: &CircadianFeatures) -> Vec<serde_json::Value> {
+    vec![
         nullable_number(features.cdi),
         nullable_number(Some(features.acrophase_hours)),
         nullable_number(Some(features.resultant_length_r)),
@@ -286,12 +258,36 @@ pub fn extract_features(activity: &[f64], options: FeatureOptions) -> ExtractedF
         nullable_number(Some(features.autocorrelation_peak)),
         nullable_number(Some(features.detected_period_hours)),
         nullable_number(Some(features.low_activity_noise_ratio)),
-    ];
+    ]
+}
 
+pub fn extract_features(activity: &[f64], options: FeatureOptions) -> ExtractedFeatures {
+    let day_series = resolved_day_series(activity, &options);
+    let series_for_cdi = series_for_cdi(activity, &day_series, options.use_average_for_cdi);
+    let cdi_result = cdi_for_features(&options, &series_for_cdi);
+    let profile = series_for_cdi.as_slice();
+    let (acrophase, r) = circular_mean_and_r(profile, options.period_hours);
+    let iv = intradaily_variability(&flattened_or_profile(options.n_days, &day_series, profile));
+    let is = day_series.as_ref().and_then(|d| interdaily_stability(d));
+    let auto_series = flattened_or_profile(options.n_days, &day_series, profile);
+    let (period_hours, peak, _) = autocorrelation_peak(&auto_series, options.resolution, None, None);
+    let features = CircadianFeatures {
+        cdi: cdi_result.as_ref().map(|r| r.cdi),
+        acrophase_hours: acrophase,
+        circular_mean_hours: acrophase,
+        resultant_length_r: r,
+        interdaily_stability: is,
+        intradaily_variability: iv,
+        bimodality_score: circadian_bimodality_score(profile),
+        peak_count: count_activity_peaks(profile, 0.15) as f64,
+        autocorrelation_peak: peak,
+        detected_period_hours: period_hours,
+        low_activity_noise_ratio: low_activity_noise_ratio(profile),
+    };
     ExtractedFeatures {
         schema_version: FEATURE_SCHEMA_VERSION.to_string(),
         features: features.clone(),
-        vector,
+        vector: feature_vector(&features),
         meta: FeatureMeta {
             n_days: options.n_days,
             n_bins: profile.len(),

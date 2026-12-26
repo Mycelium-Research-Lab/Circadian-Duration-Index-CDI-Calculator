@@ -1,8 +1,8 @@
 /**
- * Purpose:         icons UI module for CDI Calculator V5.
+ * Purpose:         Render the inline SVG icons used by calculator chrome.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Icons stay decorative or labeled by the surrounding control.
+ * Failure Modes:   A missing icon still leaves the button text visible.
  */
 /** Monochrome 24×24 circadian wave mark (currentColor) for the command-deck header. */
 export function IconCircadian({ size = 24 }: { size?: number }) {

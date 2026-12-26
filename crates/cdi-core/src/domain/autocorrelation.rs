@@ -1,7 +1,7 @@
-// Purpose:         autocorrelation.rs for CDI Calculator V5.
+// Purpose:         Detect ClockLab-compatible circadian period by autocorrelation.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Search stays in 20-28 h. Auto-apply requires r at least 0.70 and 3 days.
+// Failure Modes:   Empty, non-finite, or inverted period bounds return None.
 // Bounded Context: Scoring
 //! ClockLab-compatible autocorrelation period detection (paper §4.6).
 
@@ -46,18 +46,45 @@ pub fn detect_circadian_period(
     let min_period_hours = min_hours.unwrap_or(CIRCADIAN_PERIOD_MIN_HOURS);
     let max_period_hours = max_hours.unwrap_or(CIRCADIAN_PERIOD_MAX_HOURS);
     let significance = significance.unwrap_or(AUTOCORRELATION_SIGNIFICANCE);
+    if !min_period_hours.is_finite() || !max_period_hours.is_finite() || min_period_hours > max_period_hours {
+        return None;
+    }
 
     let bins_per_hour = 60.0 / f64::from(resolution);
+    if !bins_per_hour.is_finite() {
+        return None;
+    }
     let min_period_bins = min_period_hours * bins_per_hour;
     let max_period_bins = max_period_hours * bins_per_hour;
 
-    let mut best_period = STANDARD_PERIOD_HOURS;
-    let mut best_correlation = 0.0;
     let max_activity = data.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     if max_activity <= 0.0 {
         return None;
     }
 
+    let (best_period, best_correlation) =
+        scan_period_bins(data, min_period_bins, max_period_bins, bins_per_hour, max_activity);
+
+    if best_correlation > significance {
+        Some(DetectedPeriod {
+            period: best_period,
+            correlation: best_correlation,
+            confidence: confidence_label(best_correlation).to_string(),
+        })
+    } else {
+        None
+    }
+}
+
+fn scan_period_bins(
+    data: &[f64],
+    min_period_bins: f64,
+    max_period_bins: f64,
+    bins_per_hour: f64,
+    max_activity: f64,
+) -> (f64, f64) {
+    let mut best_period = STANDARD_PERIOD_HOURS;
+    let mut best_correlation = 0.0;
     let mut period_bins = min_period_bins;
     while period_bins <= max_period_bins {
         let mut correlation = 0.0;
@@ -85,16 +112,7 @@ pub fn detect_circadian_period(
         }
         period_bins += bins_per_hour;
     }
-
-    if best_correlation > significance {
-        Some(DetectedPeriod {
-            period: best_period,
-            correlation: best_correlation,
-            confidence: confidence_label(best_correlation).to_string(),
-        })
-    } else {
-        None
-    }
+    (best_period, best_correlation)
 }
 
 /// Choose the analysis period: locked 24h, manual lock, auto-applied high-confidence non-24h, or 24h default.

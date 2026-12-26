@@ -1,7 +1,7 @@
-// Purpose:         cohort.rs for CDI Calculator V5.
+// Purpose:         Lock cohort scoring against single-subject CDI for the same settings.
 // Requirement IDs: REQ-COHORT
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Every skipped subject fails the cohort when none remain.
+// Failure Modes:   A CDI mismatch or unexpected skip fails the test.
 use cdi_core::intake::{CohortSubject, SkipRecord};
 use cdi_core::{
     analyze_activity, parse_activity_input, score_cohort, AnalyzeRequest, CohortSettings, ScoreCohortRequest,

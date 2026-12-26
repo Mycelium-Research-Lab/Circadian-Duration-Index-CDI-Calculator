@@ -1,8 +1,8 @@
 /**
- * Purpose:         format UI module for CDI Calculator V5.
+ * Purpose:         Format CDI numbers, thresholds, badges, and session stamps.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Operator-facing numbers stay stable for the sample score.
+ * Failure Modes:   Non-finite values format as a dash or empty badge class.
  */
 export function fmtThr(v: number): string {
   if (!Number.isFinite(v)) return '';

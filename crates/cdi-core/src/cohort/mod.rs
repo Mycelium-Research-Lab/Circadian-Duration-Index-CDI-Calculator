@@ -1,7 +1,7 @@
-// Purpose:         mod.rs for CDI Calculator V5.
+// Purpose:         Score every cohort subject with one settings set and a skip list.
 // Requirement IDs: REQ-COHORT
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Unscoreable subjects are skipped. An empty keep list fails the cohort.
+// Failure Modes:   Per-subject engine errors become skip reasons. The cohort error lists them.
 //! Cohort scoring with shared settings, baseline drift, and skip list.
 
 use serde::{Deserialize, Serialize};
@@ -90,6 +90,43 @@ fn request_for(activity: Vec<f64>, settings: &CohortSettings, seed: u32) -> Anal
     }
 }
 
+fn cohort_row(
+    subject_id: &str,
+    response: &AnalyzeResponse,
+    baseline: Option<&BaselineRecord>,
+    settings: &CohortSettings,
+) -> CohortRow {
+    let cdi = response.cdi.as_ref().map(|c| c.cdi).unwrap_or(f64::NAN);
+    let consolidation = response
+        .cdi
+        .as_ref()
+        .map(|c| c.consolidation.as_str().to_string())
+        .unwrap_or_else(|| "Weak/Absent".into());
+    let mut baseline_cdi = None;
+    let mut delta_cdi = None;
+    let mut drift = false;
+    if let Some(record) = baseline {
+        if let Ok(cmp) = compare_baseline(CompareBaselineRequest {
+            current: response.clone(),
+            baseline: record.clone(),
+            settings: BaselineSettings::from(settings),
+        }) {
+            baseline_cdi = Some(record.result.cdi);
+            delta_cdi = Some(cmp.delta_cdi);
+            drift = cmp.drift;
+        }
+    }
+    CohortRow {
+        subject_id: subject_id.to_string(),
+        cdi,
+        period_hours: response.period_hours,
+        consolidation,
+        baseline_cdi,
+        delta_cdi,
+        drift,
+    }
+}
+
 pub fn score_cohort(request: ScoreCohortRequest) -> Result<CohortResult, DomainError> {
     let seed = request.seed.unwrap_or(42);
     let mut rows = Vec::new();
@@ -105,35 +142,12 @@ pub fn score_cohort(request: ScoreCohortRequest) -> Result<CohortResult, DomainE
         }
         match analyze_activity(request_for(subject.activity, &request.settings, seed)) {
             Ok(response) => {
-                let cdi = response.cdi.as_ref().map(|c| c.cdi).unwrap_or(f64::NAN);
-                let consolidation = response
-                    .cdi
-                    .as_ref()
-                    .map(|c| c.consolidation.as_str().to_string())
-                    .unwrap_or_else(|| "Weak/Absent".into());
-                let mut baseline_cdi = None;
-                let mut delta_cdi = None;
-                let mut drift = false;
-                if let Some(baseline) = &request.baseline {
-                    if let Ok(cmp) = compare_baseline(CompareBaselineRequest {
-                        current: response.clone(),
-                        baseline: baseline.clone(),
-                        settings: BaselineSettings::from(&request.settings),
-                    }) {
-                        baseline_cdi = Some(baseline.result.cdi);
-                        delta_cdi = Some(cmp.delta_cdi);
-                        drift = cmp.drift;
-                    }
-                }
-                rows.push(CohortRow {
-                    subject_id: subject.subject_id.clone(),
-                    cdi,
-                    period_hours: response.period_hours,
-                    consolidation,
-                    baseline_cdi,
-                    delta_cdi,
-                    drift,
-                });
+                rows.push(cohort_row(
+                    &subject.subject_id,
+                    &response,
+                    request.baseline.as_ref(),
+                    &request.settings,
+                ));
                 subjects.push(ScoredSubject {
                     subject_id: subject.subject_id,
                     response,

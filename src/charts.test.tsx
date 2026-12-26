@@ -1,8 +1,8 @@
 /**
- * Purpose:         charts.test.tsx for CDI Calculator V5.
+ * Purpose:         Lock chart hover tooltips for hourly bars and the cumulative curve.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
- * Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+ * Invariants:      Tooltip copy stays Inside 95% window and Reached 95% threshold.
+ * Failure Modes:   A missing tooltip or wrong label fails the test.
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';

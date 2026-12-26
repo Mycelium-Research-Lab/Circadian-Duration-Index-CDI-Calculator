@@ -1,7 +1,7 @@
-// Purpose:         surfaces.rs for CDI Calculator V5.
+// Purpose:         Lock sample CDI across CSV parse, workbook reject, and shared engine paths.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      CLI, WASM, and core surfaces share one CDI value.
+// Failure Modes:   A surface mismatch or unreadable workbook success fails the test.
 //! Same cdi-core commands that Pages WASM, Tauri IPC, and the CLI call.
 
 use cdi_core::{

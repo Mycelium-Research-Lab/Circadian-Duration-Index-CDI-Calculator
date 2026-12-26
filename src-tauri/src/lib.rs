@@ -1,8 +1,8 @@
 #![deny(warnings)]
-// Purpose:         lib.rs for CDI Calculator V5.
+// Purpose:         Expose Tauri IPC commands that call the same cdi-core engine.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Desktop scoring matches CLI and WASM results. The host stays offline.
+// Failure Modes:   Engine errors return to the UI. The process does not panic on bad input.
 #![deny(unsafe_code)]
 
 use cdi_core::{

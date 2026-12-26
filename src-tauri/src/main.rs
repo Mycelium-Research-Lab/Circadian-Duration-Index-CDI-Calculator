@@ -1,8 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-// Purpose:         main.rs for CDI Calculator V5.
+// Purpose:         Start the Tauri desktop process and register IPC handlers.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      The window loads the local frontend. No network is required at runtime.
+// Failure Modes:   A host startup error is returned. Scoring stays in cdi-core.
 #![deny(warnings)]
 #![deny(unsafe_code)]
 

@@ -30,5 +30,5 @@ disallow_untyped_defs = true
 files = ["ml/train_classifier.py"]
 
 [[tool.mypy.overrides]]
-module = ["sklearn", "sklearn.*"]
+module = ["sklearn", "sklearn.*", "pandas", "pandas.*"]
 ignore_missing_imports = true

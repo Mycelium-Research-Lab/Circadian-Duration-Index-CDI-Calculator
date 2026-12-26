@@ -1,7 +1,7 @@
-// Purpose:         pdf.rs for CDI Calculator V5.
+// Purpose:         Lock PDF report text for single-subject and cohort covers.
 // Requirement IDs: REQ-PDF
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Author, methodology, and CDI fields stay extractable.
+// Failure Modes:   Missing locked text fails the test.
 use cdi_core::{analyze_activity, build_report, render_pdf, AnalyzeRequest, BuildReportRequest};
 
 #[test]

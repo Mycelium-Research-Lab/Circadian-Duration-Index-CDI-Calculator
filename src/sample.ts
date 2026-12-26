@@ -1,8 +1,8 @@
 /**
- * Purpose:         sample UI module for CDI Calculator V5.
+ * Purpose:         Hold the built-in 3-day sample CSV used on first load.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Sample text stays the locked recording that scores CDI 0.708.
+ * Failure Modes:   Callers treat the constant as read-only input.
  */
 export const SAMPLE_CSV = `day 1	day 2	day 3
 45	35	24

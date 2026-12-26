@@ -1,7 +1,7 @@
-// Purpose:         multi_day.rs for CDI Calculator V5.
+// Purpose:         Split, average, and optionally phase-shift multi-day activity.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Day count and bin length must divide the series. Phase shift uses integer bin rotation.
+// Failure Modes:   A length mismatch returns DomainError. Empty days fail closed.
 // Bounded Context: Scoring
 //! Multi-day averaging and period-lengthening alignment (paper §4.5).
 

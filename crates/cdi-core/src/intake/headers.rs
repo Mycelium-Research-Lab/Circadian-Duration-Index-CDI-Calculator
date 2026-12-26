@@ -1,7 +1,7 @@
-// Purpose:         headers.rs for CDI Calculator V5.
+// Purpose:         Classify ClockLab, two-column, wide, and long-form workbook headers.
 // Requirement IDs: REQ-EXCEL, REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Header tokens stay case-insensitive. Unknown layouts are rejected.
+// Failure Modes:   A missing or undocumented header returns an intake error. No sheet is scored.
 //! Exact trimmed, case-insensitive Excel header matching.
 
 pub fn normalize_header(value: &str) -> String {

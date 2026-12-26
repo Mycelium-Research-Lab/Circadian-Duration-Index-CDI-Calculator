@@ -1,7 +1,7 @@
-// Purpose:         value_objects.rs for CDI Calculator V5.
+// Purpose:         Validate thresholds, periods, and consolidation labels used by scoring.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Strong stays below Moderate. Period hours stay inside 20-28.
+// Failure Modes:   Out-of-range values return DomainError. Invalid labels are not constructed.
 // Bounded Context: Scoring
 //! Self-validating value objects (ubiquitous language).
 

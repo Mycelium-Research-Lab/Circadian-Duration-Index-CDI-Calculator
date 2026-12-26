@@ -1,8 +1,8 @@
 /**
- * Purpose:         Type declarations for CDI Calculator V5.
+ * Purpose:         Declare the wasm-bindgen exports used by the browser engine.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Declarations match the WASM and Vite surfaces.
- * Failure Modes:   Missing declarations fail typecheck. Runtime stays offline.
+ * Invariants:      Export names stay aligned with cdi-wasm.
+ * Failure Modes:   A missing declaration fails typecheck. Runtime stays offline.
  */
 /* tslint:disable */
 /* eslint-disable */

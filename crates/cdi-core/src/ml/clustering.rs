@@ -1,7 +1,7 @@
-// Purpose:         clustering.rs for CDI Calculator V5.
+// Purpose:         Suggest Strong and Moderate thresholds from seeded k-means on per-day features.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Fewer than 3 samples returns a notice. Suggested cutoffs stay ordered.
+// Failure Modes:   Too-similar clusters leave custom thresholds unchanged.
 //! Seeded k-means++ (k=3) adaptive threshold clustering.
 
 use serde::{Deserialize, Serialize};
@@ -217,32 +217,26 @@ pub struct ThresholdSuggestion {
     pub labels: Vec<usize>,
 }
 
-pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>) -> ThresholdSuggestion {
-    let n = per_day.len();
-    if n < MIN_CLUSTER_SAMPLES {
-        let notice = if n == 0 {
-            "No recordings available for clustering.".to_string()
-        } else {
-            format!(
-                "Need at least {MIN_CLUSTER_SAMPLES} days or subjects to cluster into Strong / Moderate / Weak groups (currently {n})."
-            )
-        };
-        return ThresholdSuggestion {
-            ok: false,
-            sample_size: n,
-            min_required: MIN_CLUSTER_SAMPLES,
-            notice: Some(notice),
-            suggested: None,
-            clusters: Vec::new(),
-            labels: Vec::new(),
-        };
+fn too_few_samples(n: usize) -> ThresholdSuggestion {
+    let notice = if n == 0 {
+        "No recordings available for clustering.".to_string()
+    } else {
+        format!(
+            "Need at least {MIN_CLUSTER_SAMPLES} days or subjects to cluster into Strong / Moderate / Weak groups (currently {n})."
+        )
+    };
+    ThresholdSuggestion {
+        ok: false,
+        sample_size: n,
+        min_required: MIN_CLUSTER_SAMPLES,
+        notice: Some(notice),
+        suggested: None,
+        clusters: Vec::new(),
+        labels: Vec::new(),
     }
+}
 
-    let raw_vectors: Vec<Vec<f64>> = per_day.iter().map(feature_vector_from_extracted).collect();
-    let scaled = standardize_columns(&raw_vectors);
-    let km = kmeans(&scaled, 3, seed.unwrap_or(DEFAULT_ML_SEED), 50);
-    let labels = km.labels.clone();
-
+fn cluster_groups(per_day: &[PerDayFeatures], labels: &[usize]) -> Vec<ClusterGroup> {
     let mut groups: Vec<ClusterGroup> = (0..3)
         .map(|id| {
             let mut members = Vec::new();
@@ -269,7 +263,6 @@ pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>
     for g in &mut groups {
         g.count = g.members.len();
     }
-
     let mut occupied: Vec<ClusterGroup> = groups
         .into_iter()
         .filter(|g| g.count > 0 && g.mean_cdi.is_some())
@@ -278,7 +271,41 @@ pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>
     for (idx, g) in occupied.iter_mut().enumerate() {
         g.name = CLUSTER_LABELS[idx.min(CLUSTER_LABELS.len() - 1)].to_string();
     }
+    occupied
+}
 
+fn ordered_thresholds(occupied: &[ClusterGroup]) -> Option<(f64, f64)> {
+    let strong_mean = occupied[0].mean_cdi.unwrap_or(0.0);
+    let mid_mean = if occupied.len() == 3 {
+        occupied[1].mean_cdi.unwrap_or(strong_mean)
+    } else {
+        occupied[0].mean_cdi.unwrap_or(strong_mean)
+    };
+    let weak_mean = occupied.last().and_then(|g| g.mean_cdi).unwrap_or(strong_mean);
+    let mut strong = round4((strong_mean + mid_mean) / 2.0);
+    let mut moderate = round4((mid_mean + weak_mean) / 2.0);
+    strong = clamp(strong, 0.0001, 0.9998);
+    moderate = clamp(moderate, 0.0002, 1.0);
+    if strong >= moderate {
+        moderate = clamp(round4(strong + 0.01), strong + 0.0001, 1.0);
+    }
+    if strong > 0.0 && strong < moderate && moderate <= 1.0 {
+        Some((strong, moderate))
+    } else {
+        None
+    }
+}
+
+pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>) -> ThresholdSuggestion {
+    let n = per_day.len();
+    if n < MIN_CLUSTER_SAMPLES {
+        return too_few_samples(n);
+    }
+    let raw_vectors: Vec<Vec<f64>> = per_day.iter().map(feature_vector_from_extracted).collect();
+    let scaled = standardize_columns(&raw_vectors);
+    let km = kmeans(&scaled, 3, seed.unwrap_or(DEFAULT_ML_SEED), 50);
+    let labels = km.labels.clone();
+    let occupied = cluster_groups(per_day, &labels);
     if occupied.len() < 2 {
         return ThresholdSuggestion {
             ok: false,
@@ -293,24 +320,24 @@ pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>
             labels,
         };
     }
-
-    let strong_mean = occupied[0].mean_cdi.unwrap_or(0.0);
-    let mid_mean = if occupied.len() == 3 {
-        occupied[1].mean_cdi.unwrap_or(strong_mean)
-    } else {
-        occupied[0].mean_cdi.unwrap_or(strong_mean)
-    };
-    let weak_mean = occupied.last().and_then(|g| g.mean_cdi).unwrap_or(strong_mean);
-
-    let mut strong = round4((strong_mean + mid_mean) / 2.0);
-    let mut moderate = round4((mid_mean + weak_mean) / 2.0);
-    strong = clamp(strong, 0.0001, 0.9998);
-    moderate = clamp(moderate, 0.0002, 1.0);
-    if strong >= moderate {
-        moderate = clamp(round4(strong + 0.01), strong + 0.0001, 1.0);
-    }
-    if !(strong > 0.0 && strong < moderate && moderate <= 1.0) {
-        return ThresholdSuggestion {
+    match ordered_thresholds(&occupied) {
+        Some((strong, moderate)) => ThresholdSuggestion {
+            ok: true,
+            sample_size: n,
+            min_required: MIN_CLUSTER_SAMPLES,
+            notice: None,
+            suggested: Some(SuggestedThresholds {
+                strong,
+                moderate,
+                defaults: DefaultsOut {
+                    strong: DEFAULT_STRONG_THRESHOLD,
+                    moderate: DEFAULT_MODERATE_THRESHOLD,
+                },
+            }),
+            clusters: occupied,
+            labels,
+        },
+        None => ThresholdSuggestion {
             ok: false,
             sample_size: n,
             min_required: MIN_CLUSTER_SAMPLES,
@@ -318,23 +345,6 @@ pub fn suggest_adaptive_thresholds(per_day: &[PerDayFeatures], seed: Option<u32>
             suggested: None,
             clusters: occupied,
             labels,
-        };
-    }
-
-    ThresholdSuggestion {
-        ok: true,
-        sample_size: n,
-        min_required: MIN_CLUSTER_SAMPLES,
-        notice: None,
-        suggested: Some(SuggestedThresholds {
-            strong,
-            moderate,
-            defaults: DefaultsOut {
-                strong: DEFAULT_STRONG_THRESHOLD,
-                moderate: DEFAULT_MODERATE_THRESHOLD,
-            },
-        }),
-        clusters: occupied,
-        labels,
+        },
     }
 }

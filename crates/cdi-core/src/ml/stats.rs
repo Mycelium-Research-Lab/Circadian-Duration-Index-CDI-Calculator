@@ -1,7 +1,7 @@
-// Purpose:         stats.rs for CDI Calculator V5.
+// Purpose:         Provide mean, standard deviation, clamp, and linear regression helpers.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Empty slices return 0. Clamp stays inclusive.
+// Failure Modes:   Non-finite inputs propagate. Callers must reject them before scoring.
 //! Numeric helpers matching `src/ml/stats.js`.
 
 use crate::domain::js_mod;

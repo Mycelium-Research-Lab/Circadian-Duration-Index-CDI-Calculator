@@ -1,8 +1,8 @@
 /**
- * Purpose:         session UI module for CDI Calculator V5.
+ * Purpose:         Build baseline records, threshold commits, and period status lines.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Threshold commits reject inverted Strong and Moderate values.
+ * Failure Modes:   Invalid threshold text returns an error string. Prior thresholds stay.
  */
 import { APP_VERSION } from '../engine';
 import type { AnalyzeResponse, BaselineRecord } from '../engine/types';

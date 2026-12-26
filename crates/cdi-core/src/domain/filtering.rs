@@ -1,7 +1,7 @@
-// Purpose:         filtering.rs for CDI Calculator V5.
+// Purpose:         Apply the bottom 5 percent activity filter used by circular CDI.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Keep the v4 threshold, filtered total, and 95 percent target.
+// Failure Modes:   Empty or zero series return an unfiltered copy. Invalid values stay finite or fail closed.
 // Bounded Context: Scoring
 //! Bottom 5% activity filtering (paper Algorithm 1 / v3.3.0 calculator).
 //!

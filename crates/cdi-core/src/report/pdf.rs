@@ -1,7 +1,7 @@
-// Purpose:         pdf.rs for CDI Calculator V5.
+// Purpose:         Write an uncompressed PDF of the report lines for offline export.
 // Requirement IDs: REQ-PDF
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Normal report lines wrap on spaces. Extractable text stays testable.
+// Failure Modes:   A zero wrap point advances by width so wrapping cannot stall.
 //! Minimal uncompressed PDF writer so report text stays extractable in tests.
 
 use super::ReportModel;
@@ -11,13 +11,16 @@ fn escape_pdf(text: &str) -> String {
 }
 
 fn wrap_line(text: &str, width: usize) -> Vec<String> {
-    if text.len() <= width {
+    if width == 0 || text.len() <= width {
         return vec![text.to_string()];
     }
     let mut lines = Vec::new();
     let mut rest = text;
     while rest.len() > width {
-        let split = rest[..width].rfind(' ').unwrap_or(width);
+        let mut split = rest[..width].rfind(' ').unwrap_or(width);
+        if split == 0 {
+            split = width;
+        }
         lines.push(rest[..split].to_string());
         rest = rest[split..].trim_start();
     }

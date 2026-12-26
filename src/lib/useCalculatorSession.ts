@@ -15,7 +15,17 @@ import { exportFeatures, exportJsonReport, exportPdfReport } from './exports';
 import { baselineFromResponse, commitThresholdValue, currentSettings, periodStatusLine as buildPeriodStatus } from './session';
 import { loadStoredBaseline, loadStoredBaselineAsync, saveStoredBaseline } from '../persistence/baselineStore';
 
-export function useCalculatorSession() {
+type AnalyzeOverrides = AnalyzeRequest & {
+  strong?: number;
+  moderate?: number;
+  phaseShift?: boolean;
+  autoShift?: boolean;
+  autoNon24?: boolean;
+  customPeriod?: boolean;
+  artifactsOn?: boolean;
+};
+
+function useSessionState() {
   const [theme, setTheme] = useState(() => localStorage.getItem('cdi-theme') || 'daylight');
   const [sessionId] = useState(() => sessionStamp());
   const [tab, setTab] = useState('results');
@@ -48,20 +58,33 @@ export function useCalculatorSession() {
   const [cohort, setCohort] = useState<CohortResult | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const phaseShiftLockedRef = useRef(false);
+  return {
+    theme, setTheme, sessionId, tab, setTab, inputKind, setInputKind, intakeMode, setIntakeMode,
+    csvData, setCsvData, manualData, setManualData, phaseShift, setPhaseShift, autoShift, setAutoShift,
+    autoNon24, setAutoNon24, periodOverride, setPeriodOverride, periodHours, setPeriodHours,
+    strongDraft, setStrongDraft, modDraft, setModDraft, strong, setStrong, moderate, setModerate,
+    thresholdError, setThresholdError, artifactsOn, setArtifactsOn, excludedBins, setExcludedBins,
+    supervisedModel, setSupervisedModel, response, setResponse, toast, setToast, errorBanner, setErrorBanner,
+    busy, setBusy, appliedNote, setAppliedNote, phaseShiftAutoNote, setPhaseShiftAutoNote, settingHelp, setSettingHelp,
+    baseline, setBaseline, comparison, setComparison, cohort, setCohort, fileRef, phaseShiftLockedRef,
+  };
+}
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('cdi-theme', theme);
-  }, [theme]);
+type SessionState = ReturnType<typeof useSessionState>;
 
+function useThemeAndHelp(state: SessionState) {
   useEffect(() => {
-    if (!settingHelp) return undefined;
+    document.documentElement.setAttribute('data-theme', state.theme);
+    localStorage.setItem('cdi-theme', state.theme);
+  }, [state.theme]);
+  useEffect(() => {
+    if (!state.settingHelp) return undefined;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSettingHelp(null);
+      if (e.key === 'Escape') state.setSettingHelp(null);
     };
     const onPointer = (e: Event) => {
       if (e.target instanceof Element && e.target.closest('[data-setting-info]')) return;
-      setSettingHelp(null);
+      state.setSettingHelp(null);
     };
     document.addEventListener('keydown', onKey);
     document.addEventListener('pointerdown', onPointer);
@@ -71,234 +94,244 @@ export function useCalculatorSession() {
       document.removeEventListener('pointerdown', onPointer);
       document.removeEventListener('mousedown', onPointer);
     };
-  }, [settingHelp]);
+  }, [state.settingHelp, state.setSettingHelp]);
+}
 
-  const weakDisplay = useMemo(() => fmtThr(moderate + 0.01), [moderate]);
-  const modLow = useMemo(() => fmtThr(strong + 0.01), [strong]);
-
-  const commitThreshold = (name: string, raw: string, setter: (n: number) => void, setDraft: (s: string) => void) => {
-    const result = commitThresholdValue(name, raw, strong, moderate);
-    if (!result) return;
-    if ('error' in result) {
-      setThresholdError(result.error);
-      return;
-    }
-    setThresholdError('');
-    setter(result.value);
-    setDraft(fmtThr(result.value));
+function buildAnalyzeRequest(state: SessionState, overrides: AnalyzeOverrides): AnalyzeRequest {
+  return {
+    csvText: overrides.csvText ?? state.csvData,
+    manualText: overrides.manualText ?? state.manualData,
+    inputKind: overrides.inputKind ?? state.inputKind,
+    loadSample: overrides.loadSample ?? false,
+    strongThreshold: overrides.strong ?? state.strong,
+    moderateThreshold: overrides.moderate ?? state.moderate,
+    enablePeriodLengthening: state.phaseShiftLockedRef.current
+      ? (overrides.phaseShift ?? state.phaseShift)
+      : overrides.phaseShift,
+    autoCalculateShift: overrides.autoShift ?? state.autoShift,
+    autoNon24Period: overrides.autoNon24 ?? state.autoNon24,
+    enableCustomPeriod: (overrides.autoNon24 ?? state.autoNon24) && (overrides.customPeriod ?? state.periodOverride),
+    periodHours: overrides.periodHours ?? state.periodHours,
+    artifactDetectionEnabled: overrides.artifactsOn ?? state.artifactsOn,
+    excludedBins: overrides.excludedBins ?? state.excludedBins,
+    supervisedModel: overrides.supervisedModel ?? state.supervisedModel,
+    seed: 42,
+    activity: overrides.activity,
   };
+}
 
-  const runAnalyze = useCallback(async (overrides: AnalyzeRequest & {
-    strong?: number;
-    moderate?: number;
-    phaseShift?: boolean;
-    autoShift?: boolean;
-    autoNon24?: boolean;
-    customPeriod?: boolean;
-    artifactsOn?: boolean;
-  } = {}) => {
-    setBusy(true);
+function useRunAnalyze(state: SessionState) {
+  return useCallback(async (overrides: AnalyzeOverrides = {}) => {
+    state.setBusy(true);
     try {
-      const request: AnalyzeRequest = {
-        csvText: overrides.csvText ?? csvData,
-        manualText: overrides.manualText ?? manualData,
-        inputKind: overrides.inputKind ?? inputKind,
-        loadSample: overrides.loadSample ?? false,
-        strongThreshold: overrides.strong ?? strong,
-        moderateThreshold: overrides.moderate ?? moderate,
-        enablePeriodLengthening: phaseShiftLockedRef.current
-          ? (overrides.phaseShift ?? phaseShift)
-          : overrides.phaseShift,
-        autoCalculateShift: overrides.autoShift ?? autoShift,
-        autoNon24Period: overrides.autoNon24 ?? autoNon24,
-        enableCustomPeriod: (overrides.autoNon24 ?? autoNon24) && (overrides.customPeriod ?? periodOverride),
-        periodHours: overrides.periodHours ?? periodHours,
-        artifactDetectionEnabled: overrides.artifactsOn ?? artifactsOn,
-        excludedBins: overrides.excludedBins ?? excludedBins,
-        supervisedModel: overrides.supervisedModel ?? supervisedModel,
-        seed: 42,
-        activity: overrides.activity,
-      };
-      const result = await analyzeActivity(request);
-      setResponse(result);
-      if (!phaseShiftLockedRef.current) {
-        setPhaseShift(Boolean(result.phaseShiftApplied));
-        setPhaseShiftAutoNote(Boolean(result.phaseShiftAuto));
+      const result = await analyzeActivity(buildAnalyzeRequest(state, overrides));
+      state.setResponse(result);
+      if (!state.phaseShiftLockedRef.current) {
+        state.setPhaseShift(Boolean(result.phaseShiftApplied));
+        state.setPhaseShiftAutoNote(Boolean(result.phaseShiftAuto));
       }
-      const settings = currentSettings(overrides.strong ?? strong, overrides.moderate ?? moderate, periodHours, autoNon24, phaseShift, artifactsOn);
-      if (baseline) {
+      const settings = currentSettings(overrides.strong ?? state.strong, overrides.moderate ?? state.moderate, state.periodHours, state.autoNon24, state.phaseShift, state.artifactsOn);
+      if (state.baseline) {
         try {
-          setComparison(await compareBaseline(result, baseline, settings));
+          state.setComparison(await compareBaseline(result, state.baseline, settings));
         } catch {
-          setComparison(null);
+          state.setComparison(null);
         }
       }
       const cdi = result.cdi?.cdi;
       const cons = consolidationShort(result.cdi?.consolidation);
-      setToast(`CDI ${fmtNum(cdi)} (${cons}) · ${engineMode() === 'tauri' ? 'local Rust engine' : 'WASM engine'}`);
+      state.setToast(`CDI ${fmtNum(cdi)} (${cons}) · ${engineMode() === 'tauri' ? 'local Rust engine' : 'WASM engine'}`);
       return result;
     } catch (err) {
       const banner = operatorError(err, 'Scoring failed');
-      setErrorBanner(banner);
-      setToast(banner);
+      state.setErrorBanner(banner);
+      state.setToast(banner);
       throw err;
     } finally {
-      setBusy(false);
+      state.setBusy(false);
     }
-  }, [csvData, manualData, inputKind, strong, moderate, phaseShift, autoShift, autoNon24, periodOverride, periodHours, artifactsOn, excludedBins, supervisedModel, baseline]);
+  }, [state]);
+}
 
+function useInitialSample(runAnalyze: (overrides?: AnalyzeOverrides) => Promise<AnalyzeResponse>, setBaseline: SessionState['setBaseline']) {
   useEffect(() => {
     runAnalyze({ loadSample: false, csvText: SAMPLE_CSV, inputKind: 'csv' }).catch(() => {});
     loadStoredBaselineAsync().then((record) => { if (record) setBaseline(record); }).catch(() => {});
     // initial sample calculation
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+}
 
-  const cdi = response?.cdi;
-  const ml = response?.ml;
+function sessionDerived(state: SessionState) {
+  const cdi = state.response?.cdi;
+  const ml = state.response?.ml;
   const artifacts = ml?.artifacts;
   const flagged = (artifacts?.bins || []).filter((b) => b.flagged);
-  const nDays = response?.nDays || 1;
-  const resolution = response?.resolution || 60;
-  const detected = response?.detectedPeriod;
-  const periodMode = response?.periodMode || 'default';
-  const usedPeriod = response?.periodHours ?? 24;
-  const periodStatusLine = buildPeriodStatus({ detected, autoNon24, periodOverride, periodHours, periodMode, usedPeriod });
+  const nDays = state.response?.nDays || 1;
+  const resolution = state.response?.resolution || 60;
+  const detected = state.response?.detectedPeriod;
+  const periodMode = state.response?.periodMode || 'default';
+  const usedPeriod = state.response?.periodHours ?? 24;
+  const periodStatusLine = buildPeriodStatus({ detected, autoNon24: state.autoNon24, periodOverride: state.periodOverride, periodHours: state.periodHours, periodMode, usedPeriod });
+  const envMeta = state.response
+    ? `SESSION ${state.sessionId} · ${nDays} day${nDays > 1 ? 's' : ''} × ${cdi?.hourlyData?.length || '-'} bins · ${resolution} min resolution · seed 42`
+    : `SESSION ${state.sessionId} · local Rust engine`;
+  const weakDisplay = fmtThr(state.moderate + 0.01);
+  const modLow = fmtThr(state.strong + 0.01);
+  return { cdi, artifacts, flagged, nDays, resolution, detected, periodStatusLine, envMeta, weakDisplay, modLow };
+}
 
-  const envMeta = response
-    ? `SESSION ${sessionId} · ${nDays} day${nDays > 1 ? 's' : ''} × ${cdi?.hourlyData?.length || '-'} bins · ${resolution} min resolution · seed 42`
-    : `SESSION ${sessionId} · local Rust engine`;
+function commitThreshold(state: SessionState, name: string, raw: string, setter: (n: number) => void, setDraft: (s: string) => void) {
+  const result = commitThresholdValue(name, raw, state.strong, state.moderate);
+  if (!result) return;
+  if ('error' in result) {
+    state.setThresholdError(result.error);
+    return;
+  }
+  state.setThresholdError('');
+  setter(result.value);
+  setDraft(fmtThr(result.value));
+}
 
-  const unlockPhaseShift = () => {
-    phaseShiftLockedRef.current = false;
-    setPhaseShift(false);
-    setPhaseShiftAutoNote(false);
+function unlockPhaseShift(state: SessionState) {
+  state.phaseShiftLockedRef.current = false;
+  state.setPhaseShift(false);
+  state.setPhaseShiftAutoNote(false);
+}
+
+function handleFile(state: SessionState, file?: File, handleWorkbook?: (file?: File) => void) {
+  if (!file) return;
+  const name = file.name.toLowerCase();
+  if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
+    void handleWorkbook?.(file);
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    unlockPhaseShift(state);
+    state.setCsvData(String(reader.result));
+    state.setInputKind('csv');
+    state.setToast(`Loaded ${file.name}`);
   };
+  reader.readAsText(file);
+}
 
-  const handleFile = (file?: File) => {
-    if (!file) return;
-    const name = file.name.toLowerCase();
-    if (name.endsWith('.xlsx') || name.endsWith('.xls')) {
-      void handleWorkbook(file);
+async function handleWorkbook(state: SessionState, runAnalyze: (overrides?: AnalyzeOverrides) => Promise<AnalyzeResponse>, file?: File) {
+  if (!file) return;
+  try {
+    const scored = await scoreWorkbookFile({
+      strong: state.strong, moderate: state.moderate, periodHours: state.periodHours, autoNon24: state.autoNon24,
+      phaseShift: state.phaseShift, artifactsOn: state.artifactsOn, baseline: state.baseline, file, cohortMode: state.intakeMode === 'cohort',
+    });
+    if (scored.kind === 'cohort') {
+      state.setCohort(scored.cohort);
+      state.setTab('cohort');
+      state.setErrorBanner('');
+      state.setToast(`Cohort scored · ${scored.cohort.rows.length} subjects`);
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      unlockPhaseShift();
-      setCsvData(String(reader.result));
-      setInputKind('csv');
-      setToast(`Loaded ${file.name}`);
-    };
-    reader.readAsText(file);
-  };
+    unlockPhaseShift(state);
+    await runAnalyze({ activity: scored.activity, inputKind: 'activity', csvText: undefined, manualText: undefined });
+    state.setToast(`Loaded ${file.name}`);
+  } catch (err) {
+    const banner = intakeFailure(err, 'Workbook parse failed');
+    state.setErrorBanner(banner);
+    state.setToast(banner);
+  }
+}
 
-  const scoreOpts = { strong, moderate, periodHours, autoNon24, phaseShift, artifactsOn, baseline };
+async function handleCohortFiles(state: SessionState, files: File[]) {
+  try {
+    const result = await scoreCohortFileSet({
+      strong: state.strong, moderate: state.moderate, periodHours: state.periodHours, autoNon24: state.autoNon24,
+      phaseShift: state.phaseShift, artifactsOn: state.artifactsOn, baseline: state.baseline, files,
+    });
+    state.setCohort(result);
+    state.setTab('cohort');
+    state.setErrorBanner('');
+    state.setToast(`Cohort scored · ${result.rows.length} subjects`);
+  } catch (err) {
+    const banner = intakeFailure(err, 'Cohort score failed');
+    state.setErrorBanner(banner);
+    state.setToast(banner);
+  }
+}
 
-  const handleWorkbook = async (file?: File) => {
-    if (!file) return;
-    try {
-      const scored = await scoreWorkbookFile({ ...scoreOpts, file, cohortMode: intakeMode === 'cohort' });
-      if (scored.kind === 'cohort') {
-        setCohort(scored.cohort);
-        setTab('cohort');
-        setErrorBanner('');
-        setToast(`Cohort scored · ${scored.cohort.rows.length} subjects`);
-        return;
-      }
-      unlockPhaseShift();
-      await runAnalyze({ activity: scored.activity, inputKind: 'activity', csvText: undefined, manualText: undefined });
-      setToast(`Loaded ${file.name}`);
-    } catch (err) {
-      const banner = intakeFailure(err, 'Workbook parse failed');
-      setErrorBanner(banner);
-      setToast(banner);
-    }
-  };
+async function handleExportPdf(state: SessionState) {
+  try {
+    await exportPdfReport({ response: state.response, cohort: state.cohort, baseline: state.baseline, comparison: state.comparison });
+  } catch (err) {
+    const banner = operatorError(err, 'PDF export failed');
+    state.setErrorBanner(banner);
+    state.setToast(banner);
+  }
+}
 
-  const handleCohortFiles = async (files: File[]) => {
-    try {
-      const result = await scoreCohortFileSet({ ...scoreOpts, files });
-      setCohort(result);
-      setTab('cohort');
-      setErrorBanner('');
-      setToast(`Cohort scored · ${result.rows.length} subjects`);
-    } catch (err) {
-      const banner = intakeFailure(err, 'Cohort score failed');
-      setErrorBanner(banner);
-      setToast(banner);
-    }
-  };
+function toggleBin(state: SessionState, runAnalyze: (overrides?: AnalyzeOverrides) => Promise<AnalyzeResponse>, bin: number) {
+  const next = state.excludedBins.includes(bin)
+    ? state.excludedBins.filter((b) => b !== bin)
+    : [...state.excludedBins, bin].sort((a, b) => a - b);
+  state.setExcludedBins(next);
+  runAnalyze({ artifactsOn: true, excludedBins: next }).catch(() => {});
+}
 
-  const handleExportReport = () => {
-    if (!response) return;
-    exportJsonReport(response);
-  };
+function applySuggested(state: SessionState, runAnalyze: (overrides?: AnalyzeOverrides) => Promise<AnalyzeResponse>) {
+  const s = state.response?.ml?.clustering?.suggested?.strong;
+  const m = state.response?.ml?.clustering?.suggested?.moderate;
+  if (s == null || m == null) return;
+  state.setStrong(s);
+  state.setModerate(m);
+  state.setStrongDraft(fmtThr(s));
+  state.setModDraft(fmtThr(m));
+  state.setAppliedNote(`Applied ${fmtThr(s)} / ${fmtThr(m)}`);
+  runAnalyze({ strong: s, moderate: m }).catch(() => {});
+}
 
-  const handleExportPdf = async () => {
-    try {
-      await exportPdfReport({ response, cohort, baseline, comparison });
-    } catch (err) {
-      const banner = operatorError(err, 'PDF export failed');
-      setErrorBanner(banner);
-      setToast(banner);
-    }
-  };
+function resetThresholds(state: SessionState, runAnalyze: (overrides?: AnalyzeOverrides) => Promise<AnalyzeResponse>) {
+  state.setStrong(0.33);
+  state.setModerate(0.66);
+  state.setStrongDraft('0.33');
+  state.setModDraft('0.66');
+  state.setAppliedNote('');
+  runAnalyze({ strong: 0.33, moderate: 0.66 }).catch(() => {});
+}
 
-  const handleExportFeatures = (format: 'csv' | 'json') => {
-    if (!response) return;
-    exportFeatures(response, format);
-  };
+function handleSetBaseline(state: SessionState, runAnalyze: (overrides?: AnalyzeOverrides) => Promise<AnalyzeResponse>) {
+  runAnalyze().then((r) => {
+    if (!r) return;
+    if (state.baseline && !window.confirm('Replace the stored baseline? This replaces the one active baseline.')) return;
+    const record = baselineFromResponse(r, currentSettings(state.strong, state.moderate, state.periodHours, state.autoNon24, state.phaseShift, state.artifactsOn));
+    const saved = saveStoredBaseline(record);
+    state.setBaseline(record);
+    state.setToast(saved ? `Baseline set · CDI ${fmtNum(r.cdi?.cdi)}` : 'Baseline was not saved. Scoring still ran. Export still works.');
+  }).catch(() => {});
+}
 
-  const toggleBin = (bin: number) => {
-    const next = excludedBins.includes(bin)
-      ? excludedBins.filter((b) => b !== bin)
-      : [...excludedBins, bin].sort((a, b) => a - b);
-    setExcludedBins(next);
-    runAnalyze({ artifactsOn: true, excludedBins: next }).catch(() => {});
-  };
-
-  const applySuggested = () => {
-    const s = response?.ml?.clustering?.suggested?.strong;
-    const m = response?.ml?.clustering?.suggested?.moderate;
-    if (s == null || m == null) return;
-    setStrong(s);
-    setModerate(m);
-    setStrongDraft(fmtThr(s));
-    setModDraft(fmtThr(m));
-    setAppliedNote(`Applied ${fmtThr(s)} / ${fmtThr(m)}`);
-    runAnalyze({ strong: s, moderate: m }).catch(() => {});
-  };
-
-  const resetThresholds = () => {
-    setStrong(0.33);
-    setModerate(0.66);
-    setStrongDraft('0.33');
-    setModDraft('0.66');
-    setAppliedNote('');
-    runAnalyze({ strong: 0.33, moderate: 0.66 }).catch(() => {});
-  };
-
-  const handleSetBaseline = () => {
-    runAnalyze().then((r) => {
-      if (!r) return;
-      if (baseline && !window.confirm('Replace the stored baseline? This replaces the one active baseline.')) return;
-      const record = baselineFromResponse(r, currentSettings(strong, moderate, periodHours, autoNon24, phaseShift, artifactsOn));
-      const saved = saveStoredBaseline(record);
-      setBaseline(record);
-      setToast(saved ? `Baseline set · CDI ${fmtNum(r.cdi?.cdi)}` : 'Baseline was not saved. Scoring still ran. Export still works.');
-    }).catch(() => {});
-  };
-
+export function useCalculatorSession() {
+  const state = useSessionState();
+  const runAnalyze = useRunAnalyze(state);
+  useThemeAndHelp(state);
+  useInitialSample(runAnalyze, state.setBaseline);
+  const derived = useMemo(() => sessionDerived(state), [state]);
+  const weakDisplay = useMemo(() => fmtThr(state.moderate + 0.01), [state.moderate]);
+  const modLow = useMemo(() => fmtThr(state.strong + 0.01), [state.strong]);
   return {
-    theme, setTheme, tab, setTab, inputKind, setInputKind, intakeMode, setIntakeMode,
-    csvData, setCsvData, manualData, setManualData, phaseShift, setPhaseShift, autoShift, setAutoShift,
-    autoNon24, setAutoNon24, periodOverride, setPeriodOverride, periodHours, setPeriodHours, strongDraft, setStrongDraft,
-    modDraft, setModDraft, strong, setStrong, moderate, setModerate, thresholdError, artifactsOn, excludedBins,
-    response, setResponse, toast, setToast, errorBanner, busy, appliedNote, phaseShiftAutoNote,
-    settingHelp, setSettingHelp, baseline, setBaseline, comparison, setComparison, cohort, setCohort, setPhaseShiftAutoNote,
-    fileRef, phaseShiftLockedRef, weakDisplay, modLow, commitThreshold, runAnalyze,
-    nDays, resolution, detected, periodStatusLine, envMeta, unlockPhaseShift, handleFile,
-    handleWorkbook, handleCohortFiles, handleExportReport, handleExportPdf, handleExportFeatures,
-    toggleBin, applySuggested, resetThresholds, handleSetBaseline, artifacts, flagged, setArtifactsOn, setExcludedBins, setSupervisedModel,
+    ...state,
+    ...derived,
+    weakDisplay,
+    modLow,
+    commitThreshold: (name: string, raw: string, setter: (n: number) => void, setDraft: (s: string) => void) => commitThreshold(state, name, raw, setter, setDraft),
+    runAnalyze,
+    unlockPhaseShift: () => unlockPhaseShift(state),
+    handleFile: (file?: File) => handleFile(state, file, (next) => { void handleWorkbook(state, runAnalyze, next); }),
+    handleWorkbook: (file?: File) => handleWorkbook(state, runAnalyze, file),
+    handleCohortFiles: (files: File[]) => handleCohortFiles(state, files),
+    handleExportReport: () => { if (state.response) exportJsonReport(state.response); },
+    handleExportPdf: () => handleExportPdf(state),
+    handleExportFeatures: (format: 'csv' | 'json') => { if (state.response) exportFeatures(state.response, format); },
+    toggleBin: (bin: number) => toggleBin(state, runAnalyze, bin),
+    applySuggested: () => applySuggested(state, runAnalyze),
+    resetThresholds: () => resetThresholds(state, runAnalyze),
+    handleSetBaseline: () => handleSetBaseline(state, runAnalyze),
   };
 }

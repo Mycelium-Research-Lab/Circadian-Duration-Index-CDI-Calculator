@@ -1,7 +1,7 @@
-// Purpose:         series.rs for CDI Calculator V5.
+// Purpose:         Turn worksheet rows into finite activity series and subject groups.
 // Requirement IDs: REQ-EXCEL, REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Numeric cells stay finite. Subject ids stay trimmed strings.
+// Failure Modes:   Empty or non-numeric rows are rejected or skipped by the caller.
 //! Shared series builders that reuse the v4 two-column averaging rules.
 
 pub fn parse_number(cell: &str) -> Option<f64> {

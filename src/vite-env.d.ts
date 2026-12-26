@@ -1,8 +1,8 @@
 /**
- * Purpose:         vite-env.d.ts for CDI Calculator V5.
+ * Purpose:         Declare Vite client types for the frontend build.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
- * Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+ * Invariants:      The reference stays on vite/client.
+ * Failure Modes:   Missing types fail typecheck. Runtime scoring is unaffected.
  */
 /// <reference types="vite/client" />
 

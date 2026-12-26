@@ -1,8 +1,8 @@
 /**
- * Purpose:         ReportActions UI module for CDI Calculator V5.
+ * Purpose:         Render Print, Export report, and Export PDF actions.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      Export uses the current scored response. Labels stay unchanged.
+ * Failure Modes:   A missing response leaves export as a no-op. PDF errors surface in the banner.
  */
 import { IconDownload, IconPrint } from '../icons';
 

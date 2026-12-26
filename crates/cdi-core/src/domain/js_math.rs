@@ -1,7 +1,7 @@
-// Purpose:         js_math.rs for CDI Calculator V5.
+// Purpose:         Reproduce JavaScript rounding, modulo, and integer multiply for v4 parity.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      js_round and js_mod match the locked golden fixtures.
+// Failure Modes:   Non-finite inputs stay non-finite. Callers must reject them before scoring.
 // Bounded Context: Scoring
 //! JavaScript-compatible numeric helpers so Rust matches v3.3.0 bit-for-bit
 //! on rounding, remainder, and the Mulberry32 PRNG (`Math.imul`).

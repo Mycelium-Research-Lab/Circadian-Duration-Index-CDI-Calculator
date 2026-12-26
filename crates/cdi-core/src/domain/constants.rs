@@ -1,7 +1,7 @@
-// Purpose:         constants.rs for CDI Calculator V5.
+// Purpose:         Hold locked scoring constants for thresholds, periods, and schema version.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Default Strong and Moderate stay 0.33 and 0.66.
+// Failure Modes:   Callers must not override these constants at runtime.
 // Bounded Context: Scoring
 //! Circadian Duration Index domain constants (Richardson et al., 2023).
 

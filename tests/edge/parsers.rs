@@ -1,7 +1,7 @@
-// Purpose:         parsers.rs for CDI Calculator V5.
+// Purpose:         Exercise CSV, workbook, and baseline parsers with hostile bytes.
 // Requirement IDs: REQ-EXCEL, REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Parsers must not panic. Edge coverage stays on the stable toolchain.
+// Failure Modes:   A panic or unexpected success on corrupt input fails the test.
 //! Boundary and malformed inputs for untrusted parsers.
 
 use cdi_core::{parse_activity_input, parse_baseline_json, parse_workbook, ParseWorkbookRequest};

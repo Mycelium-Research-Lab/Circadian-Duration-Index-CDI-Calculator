@@ -1,7 +1,7 @@
-// Purpose:         workbook.rs for CDI Calculator V5.
+// Purpose:         Parse xlsx and xls workbooks into single-subject or cohort activity.
 // Requirement IDs: REQ-EXCEL, REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Documented layouts only. Sheet and row counts stay bounded.
+// Failure Modes:   Truncated or unknown workbooks return an intake error.
 // Bounded Context: Intake
 //! Excel workbook parser for single-recording and cohort layouts.
 

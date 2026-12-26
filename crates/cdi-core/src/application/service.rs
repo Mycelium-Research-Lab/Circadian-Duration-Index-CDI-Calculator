@@ -1,7 +1,7 @@
-// Purpose:         service.rs for CDI Calculator V5.
+// Purpose:         Score one recording from CSV, manual text, activity, or the sample.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Thresholds, period mode, and phase shift follow the v4 request rules.
+// Failure Modes:   Missing activity or invalid thresholds return DomainError.
 //! Typed analysis commands (Tauri IPC / WASM JSON).
 
 use serde::{Deserialize, Serialize};
@@ -120,10 +120,7 @@ fn resolve_activity(request: &AnalyzeRequest) -> Result<ParsedActivity, DomainEr
     Err(DomainError::invalid("Please provide valid activity data"))
 }
 
-pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, DomainError> {
-    let parsed = resolve_activity(&request)?;
-    let concatenated = parsed.activity.clone();
-
+fn resolve_shape(request: &AnalyzeRequest, parsed: &ParsedActivity) -> (u32, u32) {
     let mut resolution = request
         .resolution_minutes
         .or_else(|| parsed.detection.as_ref().map(|d| d.resolution))
@@ -132,8 +129,7 @@ pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, Doma
         .n_days
         .or_else(|| parsed.detection.as_ref().map(|d| d.days))
         .unwrap_or(1);
-
-    if concatenated.len() % n_days as usize != 0 {
+    if parsed.activity.len() % n_days as usize != 0 {
         if let Some(det) = &parsed.detection {
             n_days = det.days;
             resolution = det.resolution;
@@ -141,7 +137,48 @@ pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, Doma
             n_days = 1;
         }
     }
+    (resolution, n_days)
+}
 
+fn detect_period_for(
+    concatenated: &[f64],
+    n_days: u32,
+    resolution: u32,
+) -> Result<Option<crate::domain::DetectedPeriod>, DomainError> {
+    let unshifted = if n_days > 1 {
+        parse_multi_day_data(concatenated, n_days, false, 0)?
+    } else {
+        concatenated.to_vec()
+    };
+    if unshifted.is_empty() {
+        Ok(None)
+    } else {
+        Ok(detect_circadian_period(&unshifted, resolution, None, None, None))
+    }
+}
+
+fn processed_series(
+    request: &AnalyzeRequest,
+    concatenated: &[f64],
+    n_days: u32,
+    resolution: u32,
+    effective_period: f64,
+    apply_phase: bool,
+) -> Result<Vec<f64>, DomainError> {
+    if n_days <= 1 {
+        return Ok(concatenated.to_vec());
+    }
+    let bins_per_hour = 60.0 / f64::from(resolution);
+    let effective_shift = get_effective_hour_shift(&PhaseShiftConfig {
+        auto_calculate_shift: request.auto_calculate_shift,
+        custom_period: effective_period,
+        hour_shift_per_day: request.hour_shift_per_day,
+    });
+    let shift_bins = js_round(effective_shift * bins_per_hour) as i32;
+    parse_multi_day_data(concatenated, n_days, apply_phase, shift_bins)
+}
+
+fn request_thresholds(request: &AnalyzeRequest) -> Result<(f64, f64), DomainError> {
     let strong = request
         .strong_threshold
         .unwrap_or(crate::domain::DEFAULT_STRONG_THRESHOLD);
@@ -149,47 +186,70 @@ pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, Doma
         .moderate_threshold
         .unwrap_or(crate::domain::DEFAULT_MODERATE_THRESHOLD);
     ThresholdCalibration::try_new(strong, moderate)?;
+    Ok((strong, moderate))
+}
 
-    let period_hours = request.period_hours.unwrap_or(24.0);
-    let multi_day = n_days > 1;
-
-    // ClockLab peak on the unshifted daily profile (matches v3.3.0: 3-day sample → 22.0h, r≈0.496).
-    let unshifted = if multi_day {
-        parse_multi_day_data(&concatenated, n_days, false, 0)?
-    } else {
-        concatenated.clone()
-    };
-    let detected_period = if unshifted.is_empty() {
-        None
-    } else {
-        detect_circadian_period(&unshifted, resolution, None, None, None)
-    };
+fn period_decision(
+    request: &AnalyzeRequest,
+    detected: Option<&crate::domain::DetectedPeriod>,
+    n_days: u32,
+) -> (f64, &'static str, bool, bool) {
     let auto_enabled = request.auto_non24_period.unwrap_or(true);
     let (effective_period, period_mode) = select_effective_period(
-        detected_period.as_ref(),
+        detected,
         n_days,
         auto_enabled,
         request.enable_custom_period,
-        period_hours,
+        request.period_hours.unwrap_or(24.0),
     );
-    let auto_phase = should_auto_phase_shift(detected_period.as_ref(), n_days, auto_enabled, period_mode);
+    let auto_phase = should_auto_phase_shift(detected, n_days, auto_enabled, period_mode);
     let (apply_phase, phase_shift_auto) = match request.enable_period_lengthening {
         Some(explicit) => (explicit, false),
         None => (auto_phase, auto_phase),
     };
+    (effective_period, period_mode, apply_phase, phase_shift_auto)
+}
 
-    let mut processed = concatenated.clone();
-    if multi_day {
-        let bins_per_hour = 60.0 / f64::from(resolution);
-        let effective_shift = get_effective_hour_shift(&PhaseShiftConfig {
-            auto_calculate_shift: request.auto_calculate_shift,
-            custom_period: effective_period,
-            hour_shift_per_day: request.hour_shift_per_day,
-        });
-        let shift_bins = js_round(effective_shift * bins_per_hour) as i32;
-        processed = parse_multi_day_data(&concatenated, n_days, apply_phase, shift_bins)?;
-    }
+fn ml_for_request(
+    request: &AnalyzeRequest,
+    activity: Vec<f64>,
+    resolution: u32,
+    n_days: u32,
+    period_hours: f64,
+    strong: f64,
+    moderate: f64,
+) -> Result<MlAnalysis, DomainError> {
+    let model = load_optional_model(request.supervised_model.as_ref())?;
+    run_ml_analysis(MlAnalysisInput {
+        activity,
+        resolution,
+        n_days,
+        period_hours,
+        strong_threshold: strong,
+        moderate_threshold: moderate,
+        excluded_bins: request.excluded_bins.clone().unwrap_or_default(),
+        artifact_detection_enabled: request.artifact_detection_enabled,
+        supervised_model: model,
+        seed: request.seed.unwrap_or(DEFAULT_ML_SEED),
+    })
+}
 
+pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, DomainError> {
+    let parsed = resolve_activity(&request)?;
+    let concatenated = parsed.activity.clone();
+    let (resolution, n_days) = resolve_shape(&request, &parsed);
+    let (strong, moderate) = request_thresholds(&request)?;
+    let detected_period = detect_period_for(&concatenated, n_days, resolution)?;
+    let (effective_period, period_mode, apply_phase, phase_shift_auto) =
+        period_decision(&request, detected_period.as_ref(), n_days);
+    let processed = processed_series(
+        &request,
+        &concatenated,
+        n_days,
+        resolution,
+        effective_period,
+        apply_phase,
+    )?;
     let cdi = calculate_cdi(
         &processed,
         CdiOptions {
@@ -200,21 +260,15 @@ pub fn analyze_activity(request: AnalyzeRequest) -> Result<AnalyzeResponse, Doma
             apply_bottom5_filter: true,
         },
     );
-
-    let model = load_optional_model(request.supervised_model.as_ref())?;
-    let ml = run_ml_analysis(MlAnalysisInput {
-        activity: concatenated.clone(),
+    let ml = ml_for_request(
+        &request,
+        concatenated,
         resolution,
         n_days,
-        period_hours: effective_period,
-        strong_threshold: strong,
-        moderate_threshold: moderate,
-        excluded_bins: request.excluded_bins.clone().unwrap_or_default(),
-        artifact_detection_enabled: request.artifact_detection_enabled,
-        supervised_model: model,
-        seed: request.seed.unwrap_or(DEFAULT_ML_SEED),
-    })?;
-
+        effective_period,
+        strong,
+        moderate,
+    )?;
     Ok(AnalyzeResponse {
         version: app_version().to_string(),
         parsed,

@@ -1,8 +1,8 @@
 #![deny(warnings)]
-// Purpose:         lib.rs for CDI Calculator V5.
+// Purpose:         Expose the cdi-core engine used by CLI, WASM, and Tauri.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Domain scoring stays independent of UI and host adapters.
+// Failure Modes:   Public commands return Result. Hosts map errors to banners or exit codes.
 #![forbid(unsafe_code)]
 
 //! Circadian Duration Index domain engine.

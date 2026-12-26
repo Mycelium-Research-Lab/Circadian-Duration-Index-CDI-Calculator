@@ -1,7 +1,7 @@
-// Purpose:         feature_schema.rs for CDI Calculator V5.
+// Purpose:         Define CircadianFeatures, export rows, and schema metadata.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Schema version stays 1.0. Feature names stay the locked list.
+// Failure Modes:   Serialization uses camelCase. Missing optional metrics stay nullable.
 // Bounded Context: ML
 //! Feature schema v1.0 names, descriptions, and extracted-feature types.
 

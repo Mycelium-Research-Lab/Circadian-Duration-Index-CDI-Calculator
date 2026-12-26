@@ -1,7 +1,7 @@
-// Purpose:         error.rs for CDI Calculator V5.
+// Purpose:         Define DomainError variants and operator-facing messages.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Messages stay stable for CLI, WASM, and UI banners.
+// Failure Modes:   Unknown failures still convert to a DomainError. No panic is required.
 // Bounded Context: Scoring
 use thiserror::Error;
 

@@ -1,7 +1,7 @@
-// Purpose:         csv.rs for CDI Calculator V5.
+// Purpose:         Parse CSV and manual activity text into a finite bin series.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Sample CSV stays the locked 3-day recording. Detection uses the parsed length.
+// Failure Modes:   Empty, oversized, or non-numeric input returns DomainError.
 //! CSV / manual activity parsers matching v3.3.0 `CDICalculator.js`.
 
 use serde::{Deserialize, Serialize};

@@ -1,7 +1,7 @@
-// Purpose:         mod.rs for CDI Calculator V5.
+// Purpose:         Export workbook, series, and header intake types.
 // Requirement IDs: REQ-EXCEL, REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Cohort and single-subject intake share the same subject record.
+// Failure Modes:   Parse failures stay IntakeError values for the host.
 //! Intake ACL: CSV stays in application::csv. Excel layouts map to activity series plus subject id.
 
 mod headers;

@@ -1,7 +1,7 @@
-// Purpose:         activity_start.rs for CDI Calculator V5.
+// Purpose:         Find the first consistent activity start bin on the normalized profile.
 // Requirement IDs: REQ-EXCEL, REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      The start index does not change the circular CDI value.
+// Failure Modes:   Empty or flat series return bin 0. Callers keep the prior CDI result.
 // Bounded Context: Scoring
 //! Consistent activity-onset detection (v3.3.0 helper).
 //! Reference only — it does not change the circular CDI value.

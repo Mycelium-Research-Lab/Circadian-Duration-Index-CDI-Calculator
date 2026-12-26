@@ -98,12 +98,12 @@ jobs:
         uses: dtolnay/rust-toolchain@nightly
 
       - name: Install cargo-fuzz
-        run: cargo install cargo-fuzz --locked
+        run: cargo +nightly install cargo-fuzz --locked
 
       - name: Fuzz parsers
         working-directory: fuzz
         run: |
-          cargo fuzz run parse_activity -- -runs=2000
-          cargo fuzz run parse_workbook -- -runs=2000
-          cargo fuzz run parse_baseline -- -runs=2000
-          cargo fuzz run load_supervised -- -runs=2000
+          cargo +nightly fuzz run parse_activity -- -runs=2000
+          cargo +nightly fuzz run parse_workbook -- -runs=2000
+          cargo +nightly fuzz run parse_baseline -- -runs=2000
+          cargo +nightly fuzz run load_supervised -- -runs=2000

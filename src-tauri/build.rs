@@ -1,7 +1,7 @@
-// Purpose:         build.rs for CDI Calculator V5.
+// Purpose:         Run the Tauri build helper that embeds the desktop host.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      The build stays offline after crates are fetched.
+// Failure Modes:   A missing Tauri context fails the build. Runtime scoring is not performed here.
 fn main() {
     // `tauri::generate_context!()` requires `frontendDist` to exist at compile time.
     // Create a placeholder so `cargo test` / `cargo clippy` work before `npm run build`.

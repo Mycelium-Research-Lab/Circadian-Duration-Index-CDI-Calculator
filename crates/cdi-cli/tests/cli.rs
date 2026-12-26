@@ -1,7 +1,7 @@
-// Purpose:         cli.rs for CDI Calculator V5.
+// Purpose:         Lock CLI sample JSON, missing-input failure, and stdin CSV scoring.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Sample CDI stays the v4 value. Bare CLI loads the sample.
+// Failure Modes:   A non-zero unexpected exit or CDI mismatch fails the test.
 use std::process::Command;
 
 fn cli() -> Command {

@@ -1,8 +1,8 @@
 /**
- * Purpose:         main UI module for CDI Calculator V5.
+ * Purpose:         Mount the React calculator into the document root.
  * Requirement IDs: REQ-SURFACES
- * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
- * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
+ * Invariants:      The app stays a single-page offline workbench.
+ * Failure Modes:   A missing root node leaves the page blank. No network call is made.
  */
 import React from 'react';
 import ReactDOM from 'react-dom/client';

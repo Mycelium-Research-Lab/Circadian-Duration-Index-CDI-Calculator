@@ -1,7 +1,7 @@
-// Purpose:         mod.rs for CDI Calculator V5.
+// Purpose:         Export scoring-domain types, constants, and circadian algorithms.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Public scoring APIs stay the v4 circular CDI surface.
+// Failure Modes:   Invalid domain values return DomainError. Callers do not see panics.
 // Bounded Context: Scoring
 //! Circadian domain: value objects and paper-faithful algorithms.
 //!

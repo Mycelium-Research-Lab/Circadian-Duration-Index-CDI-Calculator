@@ -1,7 +1,7 @@
-// Purpose:         prng.rs for CDI Calculator V5.
+// Purpose:         Provide the seeded Mulberry32 generator used by ML modules.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Seed 42 stays the default. The same seed yields the same sequence.
+// Failure Modes:   A zero seed is still accepted. Callers own the generator state.
 //! Seeded PRNG (Mulberry32) matching `src/ml/prng.js` for Isolation Forest / k-means.
 
 use crate::domain::{js_imul, js_ushr};

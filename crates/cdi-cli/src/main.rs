@@ -1,8 +1,8 @@
 #![deny(warnings)]
-// Purpose:         main.rs for CDI Calculator V5.
+// Purpose:         Run offline CLI scoring for sample, CSV, Excel, cohort, JSON, and PDF.
 // Requirement IDs: REQ-SURFACES
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Bare CLI loads the sample. JSON with no input fails closed.
+// Failure Modes:   Read, parse, or serialize errors print and exit non-zero. No network is used.
 #![forbid(unsafe_code)]
 
 use std::env;
@@ -199,6 +199,146 @@ fn cohort_from_path(path: &str) -> Result<(Vec<CohortSubject>, Vec<SkipRecord>),
     Ok((parsed.subjects, parsed.skipped))
 }
 
+fn print_cohort_json(value: &cdi_core::CohortResult) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(value).map_err(|err| err.to_string())?;
+    println!("{text}");
+    Ok(())
+}
+
+fn print_response_json(value: &cdi_core::AnalyzeResponse) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(value).map_err(|err| err.to_string())?;
+    println!("{text}");
+    Ok(())
+}
+
+fn run_cohort(
+    path: &str,
+    baseline: Option<cdi_core::BaselineRecord>,
+    json: bool,
+    pdf_path: Option<String>,
+) -> ExitCode {
+    let (subjects, skipped) = match cohort_from_path(path) {
+        Ok(v) => v,
+        Err(e) => return fail(e, 1),
+    };
+    let settings = CohortSettings {
+        strong_threshold: 0.33,
+        moderate_threshold: 0.66,
+        period_hours: Some(24.0),
+        auto_non24_period: true,
+        enable_period_lengthening: false,
+        artifacts_on: false,
+    };
+    match score_cohort(ScoreCohortRequest {
+        subjects,
+        skipped,
+        settings,
+        baseline: baseline.clone(),
+        seed: Some(42),
+    }) {
+        Ok(result) => {
+            if json || pdf_path.is_none() {
+                if let Err(err) = print_cohort_json(&result) {
+                    return fail(err, 1);
+                }
+            }
+            if let Some(path) = pdf_path {
+                if let Err(e) = write_pdf(
+                    &path,
+                    BuildReportRequest {
+                        subject_id: None,
+                        response: None,
+                        cohort: Some(result),
+                        baseline,
+                        comparison: None,
+                    },
+                ) {
+                    return fail(e, 1);
+                }
+            }
+            ExitCode::SUCCESS
+        }
+        Err(err) => fail(err.to_string(), 1),
+    }
+}
+
+fn request_from_args(
+    args: &[String],
+    sample: bool,
+    csv: Option<String>,
+    xlsx: Option<String>,
+    json: bool,
+) -> Result<AnalyzeRequest, (String, u8)> {
+    let mut request = AnalyzeRequest {
+        seed: Some(42),
+        ..AnalyzeRequest::default()
+    };
+    if sample || (args.is_empty() && !json) {
+        request.load_sample = true;
+        return Ok(request);
+    }
+    if let Some(path) = csv {
+        let text = read_csv(&path).map_err(|e| (e, 2))?;
+        request.csv_text = Some(text);
+        request.input_kind = Some("csv".into());
+        return Ok(request);
+    }
+    if let Some(path) = xlsx {
+        let bytes = fs::read(&path).map_err(|e| (format!("failed to read {path}: {e}"), 2))?;
+        let parsed = parse_workbook(ParseWorkbookRequest {
+            bytes,
+            hint: Some("single".into()),
+            file_stem: Some(stem(Path::new(&path))),
+            cohort_mode: false,
+        })
+        .map_err(|e| (e.to_string(), 1))?;
+        request.activity = parsed.subjects.into_iter().next().map(|s| s.activity);
+        request.input_kind = Some("activity".into());
+    }
+    Ok(request)
+}
+
+fn run_single(
+    request: AnalyzeRequest,
+    baseline: Option<cdi_core::BaselineRecord>,
+    json: bool,
+    pdf_path: Option<String>,
+) -> ExitCode {
+    match analyze_activity(request) {
+        Ok(response) => {
+            let comparison = baseline.as_ref().and_then(|record| {
+                compare_baseline(CompareBaselineRequest {
+                    current: response.clone(),
+                    baseline: record.clone(),
+                    settings: settings_from_response(&response),
+                })
+                .ok()
+            });
+            if json || pdf_path.is_none() {
+                if let Err(err) = print_response_json(&response) {
+                    return fail(err, 1);
+                }
+            }
+            if let Some(path) = pdf_path {
+                if let Err(e) = write_pdf(
+                    &path,
+                    BuildReportRequest {
+                        subject_id: Some("subject".into()),
+                        response: Some(response.clone()),
+                        cohort: None,
+                        baseline: baseline.clone(),
+                        comparison,
+                    },
+                ) {
+                    return fail(e, 1);
+                }
+            }
+            ExitCode::SUCCESS
+        }
+        Err(err) => fail(err.to_string(), 1),
+    }
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.iter().any(|a| a == "-h" || a == "--help") {
@@ -226,119 +366,11 @@ fn main() -> ExitCode {
     }
 
     let baseline = baseline_path.as_deref().and_then(load_baseline);
-
     if let Some(path) = cohort {
-        let (subjects, skipped) = match cohort_from_path(&path) {
-            Ok(v) => v,
-            Err(e) => return fail(e, 1),
-        };
-        let settings = CohortSettings {
-            strong_threshold: 0.33,
-            moderate_threshold: 0.66,
-            period_hours: Some(24.0),
-            auto_non24_period: true,
-            enable_period_lengthening: false,
-            artifacts_on: false,
-        };
-        match score_cohort(ScoreCohortRequest {
-            subjects,
-            skipped,
-            settings,
-            baseline: baseline.clone(),
-            seed: Some(42),
-        }) {
-            Ok(result) => {
-                if json || pdf_path.is_none() {
-                    match serde_json::to_string_pretty(&result) {
-                        Ok(text) => println!("{text}"),
-                        Err(err) => return fail(err.to_string(), 1),
-                    }
-                }
-                if let Some(path) = pdf_path {
-                    if let Err(e) = write_pdf(
-                        &path,
-                        BuildReportRequest {
-                            subject_id: None,
-                            response: None,
-                            cohort: Some(result),
-                            baseline,
-                            comparison: None,
-                        },
-                    ) {
-                        return fail(e, 1);
-                    }
-                }
-                return ExitCode::SUCCESS;
-            }
-            Err(err) => return fail(err.to_string(), 1),
-        }
+        return run_cohort(&path, baseline, json, pdf_path);
     }
-
-    let mut request = AnalyzeRequest {
-        seed: Some(42),
-        ..AnalyzeRequest::default()
-    };
-    if sample || (args.is_empty() && !json) {
-        request.load_sample = true;
-    } else if let Some(path) = csv {
-        match read_csv(&path) {
-            Ok(text) => {
-                request.csv_text = Some(text);
-                request.input_kind = Some("csv".into());
-            }
-            Err(e) => return fail(e, 2),
-        }
-    } else if let Some(path) = xlsx {
-        let bytes = match fs::read(&path) {
-            Ok(b) => b,
-            Err(e) => return fail(format!("failed to read {path}: {e}"), 2),
-        };
-        match parse_workbook(ParseWorkbookRequest {
-            bytes,
-            hint: Some("single".into()),
-            file_stem: Some(stem(Path::new(&path))),
-            cohort_mode: false,
-        }) {
-            Ok(parsed) => {
-                request.activity = parsed.subjects.into_iter().next().map(|s| s.activity);
-                request.input_kind = Some("activity".into());
-            }
-            Err(e) => return fail(e.to_string(), 1),
-        }
-    }
-
-    match analyze_activity(request) {
-        Ok(response) => {
-            let comparison = baseline.as_ref().and_then(|record| {
-                compare_baseline(CompareBaselineRequest {
-                    current: response.clone(),
-                    baseline: record.clone(),
-                    settings: settings_from_response(&response),
-                })
-                .ok()
-            });
-            if json || pdf_path.is_none() {
-                match serde_json::to_string_pretty(&response) {
-                    Ok(text) => println!("{text}"),
-                    Err(err) => return fail(err.to_string(), 1),
-                }
-            }
-            if let Some(path) = pdf_path {
-                if let Err(e) = write_pdf(
-                    &path,
-                    BuildReportRequest {
-                        subject_id: Some("subject".into()),
-                        response: Some(response.clone()),
-                        cohort: None,
-                        baseline: baseline.clone(),
-                        comparison,
-                    },
-                ) {
-                    return fail(e, 1);
-                }
-            }
-            ExitCode::SUCCESS
-        }
-        Err(err) => fail(err.to_string(), 1),
+    match request_from_args(&args, sample, csv, xlsx, json) {
+        Ok(request) => run_single(request, baseline, json, pdf_path),
+        Err((msg, code)) => fail(msg, code),
     }
 }

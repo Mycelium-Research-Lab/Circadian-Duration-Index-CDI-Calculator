@@ -1,7 +1,7 @@
-// Purpose:         golden_lock.rs for CDI Calculator V5.
+// Purpose:         Compare current engine JSON to the locked v4.0.1 golden files.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      CDI, period, and workflow outputs stay bit-identical except allowed ML CSV ULP drift.
+// Failure Modes:   Any golden mismatch fails the test.
 use cdi_core::{analyze_activity, parse_activity_input, AnalyzeRequest};
 use std::fs;
 use std::path::PathBuf;

@@ -1,7 +1,7 @@
-// Purpose:         mod.rs for CDI Calculator V5.
+// Purpose:         Export offline ML modules used after CDI scoring.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      ML stays deterministic and local. Classic CDI is independent when artifacts are off.
+// Failure Modes:   Model or day-split errors return DomainError to the host.
 //! Offline ML modules — pure Rust, deterministic, no network or Python runtime.
 
 mod analyze;

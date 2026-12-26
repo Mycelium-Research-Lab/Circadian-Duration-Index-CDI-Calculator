@@ -1,7 +1,7 @@
-// Purpose:         mod.rs for CDI Calculator V5.
+// Purpose:         Build the report model used by JSON and PDF export.
 // Requirement IDs: REQ-PDF
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Locked author, methodology, and CDI fields stay on the report.
+// Failure Modes:   A missing subject response yields an empty subject list rather than a panic.
 //! Report model and PDF bytes from the same result model as on-screen scores.
 
 mod pdf;

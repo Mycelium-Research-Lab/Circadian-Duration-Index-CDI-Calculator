@@ -1,7 +1,7 @@
-// Purpose:         artifact.rs for CDI Calculator V5.
+// Purpose:         Flag spikes, dropouts, and isolation-forest anomalies on activity bins.
 // Requirement IDs: REQ-GOLDEN
-// Invariants:      Keep v4 CDI math and glossary labels. No network at runtime.
-// Failure Modes:   Invalid input fails closed or leaves prior state. Parsers do not panic.
+// Invariants:      Detection stays seeded and reproducible. Classic CDI is unchanged until bins are excluded.
+// Failure Modes:   Empty activity returns an empty report. Non-finite MAD scores are replaced with a finite fallback.
 //! Unsupervised artifact & outlier detection (seasonal MAD + seeded Isolation Forest).
 
 use serde::{Deserialize, Serialize};
@@ -278,52 +278,17 @@ pub fn detect_artifacts_opts(
     let flatline_flags = detect_flatline_runs(activity, &neighbor_mean, 4);
     let residual_mad = mad(&residuals);
 
-    let mut bins = Vec::with_capacity(n);
-    let mut flags = vec![false; n];
-
-    for i in 0..n {
-        let mad_score = mad_scores[i];
-        let finite_mad = if mad_score.is_finite() {
-            mad_score
-        } else if residuals[i] == 0.0 {
-            0.0
-        } else {
-            8.0
-        };
-        let if_score = if_scores[i];
-        let spike = finite_mad >= mad_cutoff && activity[i] > neighbor_mean[i];
-        let dropout = finite_mad <= -mad_cutoff && activity[i] < neighbor_mean[i];
-        let iforest_hit = if_score >= iforest_cutoff && (spike || dropout || flatline_flags[i]);
-        let flagged = spike || dropout || flatline_flags[i] || iforest_hit;
-
-        let kind = if flatline_flags[i] && activity[i] == 0.0 {
-            Some("dropout".into())
-        } else if flatline_flags[i] {
-            Some("stuck-sensor".into())
-        } else if spike {
-            Some("spike".into())
-        } else if dropout {
-            Some("dropout".into())
-        } else if iforest_hit {
-            Some("anomaly".into())
-        } else {
-            None
-        };
-
-        flags[i] = flagged;
-        bins.push(ArtifactBin {
-            bin: i,
-            timestamp_hours: hours_for_bin(i, resolution),
-            activity: activity[i],
-            neighbor_mean: neighbor_mean[i],
-            residual: residuals[i],
-            mad_score: finite_mad,
-            isolation_score: if_score,
-            flagged,
-            kind,
-        });
-    }
-
+    let (bins, flags) = classify_artifact_bins(&ArtifactScan {
+        activity,
+        resolution,
+        neighbor_mean: &neighbor_mean,
+        residuals: &residuals,
+        mad_scores: &mad_scores,
+        if_scores: &if_scores,
+        flatline_flags: &flatline_flags,
+        mad_cutoff,
+        iforest_cutoff,
+    });
     let flagged_count = flags.iter().filter(|f| **f).count();
     let scores = bins
         .iter()
@@ -340,6 +305,71 @@ pub fn detect_artifacts_opts(
         iforest_cutoff,
         method: "circadian-MAD + isolation-forest".into(),
     }
+}
+
+fn finite_mad_score(mad_score: f64, residual: f64) -> f64 {
+    if mad_score.is_finite() {
+        mad_score
+    } else if residual == 0.0 {
+        0.0
+    } else {
+        8.0
+    }
+}
+
+fn artifact_kind(activity: f64, spike: bool, dropout: bool, flatline: bool, iforest_hit: bool) -> Option<String> {
+    if flatline && activity == 0.0 {
+        Some("dropout".into())
+    } else if flatline {
+        Some("stuck-sensor".into())
+    } else if spike {
+        Some("spike".into())
+    } else if dropout {
+        Some("dropout".into())
+    } else if iforest_hit {
+        Some("anomaly".into())
+    } else {
+        None
+    }
+}
+
+struct ArtifactScan<'a> {
+    activity: &'a [f64],
+    resolution: u32,
+    neighbor_mean: &'a [f64],
+    residuals: &'a [f64],
+    mad_scores: &'a [f64],
+    if_scores: &'a [f64],
+    flatline_flags: &'a [bool],
+    mad_cutoff: f64,
+    iforest_cutoff: f64,
+}
+
+fn classify_artifact_bins(scan: &ArtifactScan<'_>) -> (Vec<ArtifactBin>, Vec<bool>) {
+    let n = scan.activity.len();
+    let mut bins = Vec::with_capacity(n);
+    let mut flags = vec![false; n];
+    for i in 0..n {
+        let finite_mad = finite_mad_score(scan.mad_scores[i], scan.residuals[i]);
+        let if_score = scan.if_scores[i];
+        let spike = finite_mad >= scan.mad_cutoff && scan.activity[i] > scan.neighbor_mean[i];
+        let dropout = finite_mad <= -scan.mad_cutoff && scan.activity[i] < scan.neighbor_mean[i];
+        let iforest_hit = if_score >= scan.iforest_cutoff && (spike || dropout || scan.flatline_flags[i]);
+        let flagged = spike || dropout || scan.flatline_flags[i] || iforest_hit;
+        flags[i] = flagged;
+        bins.push(ArtifactBin {
+            bin: i,
+            timestamp_hours: hours_for_bin(i, scan.resolution),
+            activity: scan.activity[i],
+            neighbor_mean: scan.neighbor_mean[i],
+            residual: scan.residuals[i],
+            mad_score: finite_mad,
+            isolation_score: if_score,
+            flagged,
+            kind: artifact_kind(scan.activity[i], spike, dropout, scan.flatline_flags[i], iforest_hit),
+        });
+    }
+    (bins, flags)
 }
 
 pub fn exclude_artifact_bins(activity: &[f64], excluded: &[usize]) -> Vec<f64> {

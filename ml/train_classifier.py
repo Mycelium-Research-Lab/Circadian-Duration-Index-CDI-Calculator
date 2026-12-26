@@ -73,9 +73,9 @@ def read_table(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".json":
         payload = json.loads(path.read_text(encoding="utf-8"))
         if isinstance(payload, dict) and "rows" in payload:
-            return pd.DataFrame(payload["rows"])  # type: ignore[no-any-return]
+            return pd.DataFrame(payload["rows"])
         if isinstance(payload, list):
-            return pd.DataFrame(payload)  # type: ignore[no-any-return]
+            return pd.DataFrame(payload)
         raise ValueError("JSON must be a list of records or an object with a 'rows' array.")
     return pd.read_csv(path)
 
@@ -173,66 +173,68 @@ def feature_names_from_schema(schema: dict[str, Any]) -> list[str]:
     return [str(name) for name in names]
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    schema = load_schema()
-    args = parse_args(argv, schema)
-    feature_names = feature_names_from_schema(schema)
-    frame = read_table(Path(args.input))
+def labeled_frame(frame: pd.DataFrame, feature_names: list[str], label_column: str) -> pd.DataFrame | int:
     missing = [name for name in feature_names if name not in frame.columns]
     if missing:
         print(f"ERROR: input is missing feature columns: {missing}", file=sys.stderr)
         print(f"Expected schema {feature_names}", file=sys.stderr)
         return 2
-    if args.label_column not in frame.columns:
+    if label_column not in frame.columns:
         print(
-            f"ERROR: label column '{args.label_column}' not found. "
+            f"ERROR: label column '{label_column}' not found. "
             "Add a 'label' column (or pass --label-column) with pattern names "
             "from the app's unsupervised set or your lab's codebook.",
             file=sys.stderr,
         )
         return 2
-
-    labeled = frame.dropna(subset=[args.label_column]).copy()
+    labeled = frame.dropna(subset=[label_column]).copy()
     if labeled.empty:
         print("ERROR: no labeled rows to train on.", file=sys.stderr)
         return 2
+    return labeled
 
-    x = labeled[feature_names].apply(pd.to_numeric, errors="coerce")
-    y = labeled[args.label_column].astype(str)
-    classes: npt.NDArray[Any]
-    y_idx: npt.NDArray[np.intp]
-    classes, y_idx = np.unique(y, return_inverse=True)
-    if len(classes) < 2:
-        print("ERROR: need at least two classes in the label column.", file=sys.stderr)
-        return 2
 
-    min_class = int(np.min(np.bincount(y_idx)))
-    folds = max(2, min(int(args.folds), min_class))
-    pipeline = build_estimator(str(args.model), int(args.seed))
-    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=int(args.seed))
+def evaluate_pipeline(
+    pipeline: Pipeline,
+    x: pd.DataFrame,
+    y: pd.Series,
+    folds: int,
+    seed: int,
+    classes: npt.NDArray[Any],
+) -> tuple[float, list[str], Any]:
+    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=seed)
     y_pred = cross_val_predict(pipeline, x, y, cv=cv)
     macro_f1 = float(f1_score(y, y_pred, average="macro"))
     labels = [str(item) for item in classes]
     matrix = confusion_matrix(y, y_pred, labels=labels)
-
-    print(f"Rows: {len(labeled)}  Classes: {labels}  Folds: {folds}")
+    print(f"Rows: {len(y)}  Classes: {labels}  Folds: {folds}")
     print(f"Macro-F1: {macro_f1:.4f}")
     print("Confusion matrix (rows = true, columns = predicted):")
     print(pd.DataFrame(matrix, index=labels, columns=labels).to_string())
     print()
     print(classification_report(y, y_pred, digits=3))
+    return macro_f1, labels, matrix
 
-    pipeline.fit(x, y)
+
+def export_payload(
+    pipeline: Pipeline,
+    args: argparse.Namespace,
+    feature_names: list[str],
+    schema_version: str,
+    macro_f1: float,
+    n_rows: int,
+    folds: int,
+    matrix: Any,
+    labels: list[str],
+) -> dict[str, Any]:
     clf = pipeline.named_steps["clf"]
-    schema_version = str(schema.get("schemaVersion", "1.0"))
     if args.model == "random_forest":
         payload = export_random_forest(clf, clf.classes_, feature_names, schema_version)
     else:
         payload = export_gradient_boosting(clf, clf.classes_, feature_names, schema_version)
-
     payload["metrics"] = {
         "macroF1": float(macro_f1),
-        "nRows": int(len(labeled)),
+        "nRows": int(n_rows),
         "folds": int(folds),
         "confusionMatrix": matrix.tolist(),
         "confusionLabels": labels,
@@ -241,7 +243,33 @@ def main(argv: Sequence[str] | None = None) -> int:
         "Supervised model trained on labeled lab data. Predictions are not a "
         "clinical diagnosis. Validity is limited to the training cohort."
     )
+    return payload
 
+
+def main(argv: Sequence[str] | None = None) -> int:
+    schema = load_schema()
+    args = parse_args(argv, schema)
+    feature_names = feature_names_from_schema(schema)
+    labeled = labeled_frame(read_table(Path(args.input)), feature_names, str(args.label_column))
+    if isinstance(labeled, int):
+        return labeled
+    x = labeled[feature_names].apply(pd.to_numeric, errors="coerce")
+    y = labeled[str(args.label_column)].astype(str)
+    classes: npt.NDArray[Any]
+    y_idx: npt.NDArray[np.intp]
+    classes, y_idx = np.unique(y, return_inverse=True)
+    if len(classes) < 2:
+        print("ERROR: need at least two classes in the label column.", file=sys.stderr)
+        return 2
+    min_class = int(np.min(np.bincount(y_idx)))
+    folds = max(2, min(int(args.folds), min_class))
+    pipeline = build_estimator(str(args.model), int(args.seed))
+    macro_f1, labels, matrix = evaluate_pipeline(pipeline, x, y, folds, int(args.seed), classes)
+    pipeline.fit(x, y)
+    payload = export_payload(
+        pipeline, args, feature_names, str(schema.get("schemaVersion", "1.0")),
+        macro_f1, len(labeled), folds, matrix, labels,
+    )
     out = Path(args.output)
     out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
     print(f"Wrote {out.resolve()}")
