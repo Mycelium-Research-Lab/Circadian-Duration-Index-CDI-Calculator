@@ -30,6 +30,31 @@ fn analyze_to_value(request: AnalyzeRequest) -> serde_json::Value {
     serde_json::from_str(&text).expect("json")
 }
 
+/// Windows and Linux libm can differ by 1-2 ULP on ML sin/cos features.
+/// CDI itself stays exact. 1e-12 relative is far tighter than a real algorithm change.
+fn json_close(left: &serde_json::Value, right: &serde_json::Value) -> bool {
+    match (left, right) {
+        (serde_json::Value::Number(a), serde_json::Value::Number(b)) => match (a.as_f64(), b.as_f64()) {
+            (Some(x), Some(y)) => x == y || (x - y).abs() <= 1e-12 * x.abs().max(y.abs()).max(1.0),
+            _ => a == b,
+        },
+        (serde_json::Value::Array(a), serde_json::Value::Array(b)) => {
+            a.len() == b.len() && a.iter().zip(b).all(|(x, y)| json_close(x, y))
+        }
+        (serde_json::Value::Object(a), serde_json::Value::Object(b)) => {
+            a.len() == b.len() && a.iter().all(|(k, v)| b.get(k).is_some_and(|w| json_close(v, w)))
+        }
+        _ => left == right,
+    }
+}
+
+fn assert_json_close(left: &serde_json::Value, right: &serde_json::Value) {
+    assert!(
+        json_close(left, right),
+        "ML golden mismatch beyond 1e-12 relative tolerance"
+    );
+}
+
 const MANUAL_72: &str = "45 35 24 65 65 24 56 35 35 56 24 14 54 54 35 32 24 24 32 15 35 56 45 45 43 43 43 67 67 35 54 35 35 33 33 35 45 35 35 33 6 6 23 6 6 3 3 3 4 4 4 5 5 5 1 1 1 2 2 2 3 3 3 67 56 56 78 78 78 65 65 65";
 
 #[test]
@@ -39,7 +64,7 @@ fn sample_csv_matches_v4_golden() {
     assert_eq!(current["cdi"], golden["cdi"]);
     assert_eq!(current["periodHours"], golden["periodHours"]);
     assert_eq!(current["detectedPeriod"], golden["detectedPeriod"]);
-    assert_eq!(current["ml"], golden["ml"]);
+    assert_json_close(&current["ml"], &golden["ml"]);
     assert_eq!(current["thresholds"], golden["thresholds"]);
 }
 
@@ -62,7 +87,7 @@ fn manual_workflow_matches_v4_golden() {
     });
     assert_eq!(current["cdi"], golden["cdi"]);
     assert_eq!(current["periodHours"], golden["periodHours"]);
-    assert_eq!(current["ml"], golden["ml"]);
+    assert_json_close(&current["ml"], &golden["ml"]);
     assert_eq!(current["parsed"]["activity"], golden["parsed"]["activity"]);
 }
 
@@ -77,7 +102,7 @@ fn csv_workflow_matches_sample_golden() {
         ..AnalyzeRequest::default()
     });
     assert_eq!(current["cdi"], golden["cdi"]);
-    assert_eq!(current["ml"], golden["ml"]);
+    assert_json_close(&current["ml"], &golden["ml"]);
 }
 
 #[test]
@@ -121,7 +146,7 @@ fn phase_shift_matches_v4_golden() {
     assert_eq!(current["cdi"], golden["cdi"]);
     assert_eq!(current["periodHours"], golden["periodHours"]);
     assert_eq!(current["phaseShiftApplied"], golden["phaseShiftApplied"]);
-    assert_eq!(current["ml"], golden["ml"]);
+    assert_json_close(&current["ml"], &golden["ml"]);
 }
 
 #[test]

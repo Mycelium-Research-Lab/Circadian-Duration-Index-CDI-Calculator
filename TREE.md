@@ -1,6 +1,6 @@
 # TREE.md
-Generated: 2026-12-26T21:52:44.400Z
-Commit: b0c378a
+Generated: 2026-12-26T22:03:53.422Z
+Commit: aec6dde
 Refactor trigger: source files > 500 lines flagged OVERSIZE
 
 Top-level roles:
@@ -19,6 +19,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 
 | Path | Bytes | Lines | Flag |
 | --- | ---: | ---: | --- |
+| .gitattributes | 155 | 11 |  |
 | .github/workflows/build-windows-exe.yml | 3881 | 116 |  |
 | .github/workflows/deploy-pages.yml | 1406 | 66 |  |
 | .github/workflows/verify.yml | 1814 | 71 |  |
@@ -220,7 +221,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | tests/integration/surfaces.rs | 2794 | 88 |  |
 | tests/unit/baseline.rs | 2493 | 83 |  |
 | tests/unit/domain.rs | 7405 | 231 |  |
-| tests/unit/golden_lock.rs | 4899 | 138 |  |
+| tests/unit/golden_lock.rs | 6017 | 163 |  |
 | tests/unit/intake_excel.rs | 8918 | 255 |  |
 | tests/unit/ml.rs | 14053 | 414 |  |
 | tsconfig.json | 513 | 20 |  |
