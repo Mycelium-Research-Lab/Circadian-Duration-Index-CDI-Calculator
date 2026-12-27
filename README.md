@@ -61,12 +61,18 @@ Two input tabs sit in the sidebar:
 
 ### Input format examples
 
-Copy these layouts. Excel workbooks use the same headers on the first row.
+These three examples are the same recording: the built-in 3-day hourly sample, 24 counts per day, 72 counts in all. Paste or upload any one of them. Each copy is detected as 3 days at 60 min and scores about **CDI 0.708 (Weak)**.
+
+Manual paste lists the counts in time order: all of day 1, then day 2, then day 3. The line breaks below are optional. ClockLab stores the same counts as three day columns. The parser joins day 1, then day 2, then day 3. Two-column CSV writes that joined list as time bins 0 through 71.
+
+Excel workbooks use the same headers on the first row.
 
 1. Manual paste:
 
 ```text
-45 35 24 65 65 24 56 35 35 56 24 14
+45 65 56 56 54 32 32 56 43 67 54 33 45 33 23 3 4 5 1 2 3 67 78 65
+35 65 35 24 54 24 15 45 43 67 35 33 35 6 6 3 4 5 1 2 3 56 78 65
+24 24 35 14 35 24 35 45 43 35 35 35 35 6 6 3 4 5 1 2 3 56 78 65
 ```
 
 2. ClockLab CSV or TXT (`day 1`, `day 2`, `day 3`):
@@ -75,14 +81,106 @@ Copy these layouts. Excel workbooks use the same headers on the first row.
 day 1,day 2,day 3
 45,35,24
 65,65,24
+56,35,35
+56,24,14
+54,54,35
+32,24,24
+32,15,35
+56,45,45
+43,43,43
+67,67,35
+54,35,35
+33,33,35
+45,35,35
+33,6,6
+23,6,6
+3,3,3
+4,4,4
+5,5,5
+1,1,1
+2,2,2
+3,3,3
+67,56,56
+78,78,78
+65,65,65
 ```
 
 3. Two-column CSV (`time`, `activity`):
 
 ```text
 time,activity
-0,12
-1,18
+0,45
+1,65
+2,56
+3,56
+4,54
+5,32
+6,32
+7,56
+8,43
+9,67
+10,54
+11,33
+12,45
+13,33
+14,23
+15,3
+16,4
+17,5
+18,1
+19,2
+20,3
+21,67
+22,78
+23,65
+24,35
+25,65
+26,35
+27,24
+28,54
+29,24
+30,15
+31,45
+32,43
+33,67
+34,35
+35,33
+36,35
+37,6
+38,6
+39,3
+40,4
+41,5
+42,1
+43,2
+44,3
+45,56
+46,78
+47,65
+48,24
+49,24
+50,35
+51,14
+52,35
+53,24
+54,35
+55,45
+56,43
+57,35
+58,35
+59,35
+60,35
+61,6
+62,6
+63,3
+64,4
+65,5
+66,1
+67,2
+68,3
+69,56
+70,78
+71,65
 ```
 
 4. Single-recording Excel ClockLab: first sheet headers `day 1`, `day 2`, `day 3`.
@@ -98,7 +196,7 @@ The parser understands two table layouts:
 1. A ClockLab-style multi-day table whose header includes **day 1**, **day 2**, and **day 3** (tabs or commas). The words must include the space: `day 1`, not `day1`. Columns are concatenated in order.
 2. A two-column table: time bin, then activity. Duplicate time bins are averaged.
 
-Click **Sample** for a built-in 3-day hourly table (24 bins per day). That sample scores about **CDI 0.708 (Weak)** with default settings.
+Click **Sample** to load this same 3-day hourly table. It scores about **CDI 0.708 (Weak)** with default settings.
 
 Click **Calculate CDI** after you paste or upload. The app also loads the sample once on first open so the charts are not empty.
 

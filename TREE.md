@@ -1,6 +1,6 @@
 # TREE.md
-Generated: 2026-12-27T00:11:17.388Z
-Commit: 16b3e3e
+Generated: 2026-12-27T05:39:50.990Z
+Commit: 030898d
 Refactor trigger: source files > 500 lines flagged OVERSIZE
 
 Top-level roles:
@@ -112,7 +112,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | public/favicon.ico | 82969 | binary |  |
 | public/icon.png | 279337 | binary |  |
 | pyproject.toml | 888 | 34 |  |
-| README.md | 23416 | 397 |  |
+| README.md | 24632 | 495 |  |
 | RELEASE_NOTES_v3.1.1.md | 6796 | 239 |  |
 | RTM.md | 936 | 14 |  |
 | RUNBOOK.md | 2163 | 76 |  |
