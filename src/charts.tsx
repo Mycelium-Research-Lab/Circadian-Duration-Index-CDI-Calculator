@@ -371,6 +371,6 @@ export function LongitudinalChart({ daily, strong, moderate }: { daily?: DailyPo
     }, 'Daily CDI'));
   }, [daily, strong, moderate, theme]);
   return (
-    <svg ref={ref} viewBox="0 0 520 230" role="img" aria-label="Daily CDI trend" style={{ display: 'block', width: '100%', height: 'auto', marginTop: 4 }} />
+    <svg ref={ref} viewBox="0 0 520 230" role="img" aria-label="Daily CDI trend" style={{ marginTop: 4 }} />
   );
 }

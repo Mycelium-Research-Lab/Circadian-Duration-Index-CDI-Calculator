@@ -120,12 +120,33 @@ function buildAnalyzeRequest(state: SessionState, overrides: AnalyzeOverrides): 
   };
 }
 
+function reportFailure(state: SessionState, banner: string) {
+  state.setErrorBanner(banner);
+  state.setToast('');
+}
+
+function useBaselineComparison(state: SessionState) {
+  useEffect(() => {
+    if (!state.baseline || !state.response) {
+      state.setComparison(null);
+      return undefined;
+    }
+    let cancelled = false;
+    const settings = currentSettings(state.strong, state.moderate, state.periodHours, state.autoNon24, state.phaseShift, state.artifactsOn);
+    compareBaseline(state.response, state.baseline, settings)
+      .then((next) => { if (!cancelled) state.setComparison(next); })
+      .catch(() => { if (!cancelled) state.setComparison(null); });
+    return () => { cancelled = true; };
+  }, [state.baseline, state.response, state.strong, state.moderate, state.periodHours, state.autoNon24, state.phaseShift, state.artifactsOn, state.setComparison]);
+}
+
 function useRunAnalyze(state: SessionState) {
   return useCallback(async (overrides: AnalyzeOverrides = {}) => {
     state.setBusy(true);
     try {
       const result = await analyzeActivity(buildAnalyzeRequest(state, overrides));
       state.setResponse(result);
+      state.setErrorBanner('');
       if (!state.phaseShiftLockedRef.current) {
         state.setPhaseShift(Boolean(result.phaseShiftApplied));
         state.setPhaseShiftAutoNote(Boolean(result.phaseShiftAuto));
@@ -143,9 +164,7 @@ function useRunAnalyze(state: SessionState) {
       state.setToast(`CDI ${fmtNum(cdi)} (${cons}) · ${engineMode() === 'tauri' ? 'local Rust engine' : 'WASM engine'}`);
       return result;
     } catch (err) {
-      const banner = operatorError(err, 'Scoring failed');
-      state.setErrorBanner(banner);
-      state.setToast(banner);
+      reportFailure(state, operatorError(err, 'Scoring failed'));
       throw err;
     } finally {
       state.setBusy(false);
@@ -186,6 +205,7 @@ function commitThreshold(state: SessionState, name: string, raw: string, setter:
   if (!result) return;
   if ('error' in result) {
     state.setThresholdError(result.error);
+    setDraft(fmtThr(name.startsWith('Strong') ? state.strong : state.moderate));
     return;
   }
   state.setThresholdError('');
@@ -234,9 +254,7 @@ async function handleWorkbook(state: SessionState, runAnalyze: (overrides?: Anal
     await runAnalyze({ activity: scored.activity, inputKind: 'activity', csvText: undefined, manualText: undefined });
     state.setToast(`Loaded ${file.name}`);
   } catch (err) {
-    const banner = intakeFailure(err, 'Workbook parse failed');
-    state.setErrorBanner(banner);
-    state.setToast(banner);
+    reportFailure(state, intakeFailure(err, 'Workbook parse failed'));
   }
 }
 
@@ -251,9 +269,7 @@ async function handleCohortFiles(state: SessionState, files: File[]) {
     state.setErrorBanner('');
     state.setToast(`Cohort scored · ${result.rows.length} subjects`);
   } catch (err) {
-    const banner = intakeFailure(err, 'Cohort score failed');
-    state.setErrorBanner(banner);
-    state.setToast(banner);
+    reportFailure(state, intakeFailure(err, 'Cohort score failed'));
   }
 }
 
@@ -261,9 +277,7 @@ async function handleExportPdf(state: SessionState) {
   try {
     await exportPdfReport({ response: state.response, cohort: state.cohort, baseline: state.baseline, comparison: state.comparison });
   } catch (err) {
-    const banner = operatorError(err, 'PDF export failed');
-    state.setErrorBanner(banner);
-    state.setToast(banner);
+    reportFailure(state, operatorError(err, 'PDF export failed'));
   }
 }
 
@@ -311,6 +325,7 @@ export function useCalculatorSession() {
   const state = useSessionState();
   const runAnalyze = useRunAnalyze(state);
   useThemeAndHelp(state);
+  useBaselineComparison(state);
   useInitialSample(runAnalyze, state.setBaseline);
   const derived = useMemo(() => sessionDerived(state), [state]);
   const weakDisplay = useMemo(() => fmtThr(state.moderate + 0.01), [state.moderate]);

@@ -4,6 +4,7 @@
  * Invariants:      Operator labels use the V5 glossary. Scoring stays in the Rust engine.
  * Failure Modes:   Missing engine data leaves empty or prior UI state. No network calls.
  */
+import { useEffect, useRef } from 'react';
 import { APP_VERSION, engineMode } from './engine';
 import { CommandBar } from './components/CommandBar';
 import { IntakePanel } from './components/IntakePanel';
@@ -204,17 +205,40 @@ function MlSlot({ session }: { session: Session }) {
 
 function WorkspaceSlot({ session }: { session: Session }) {
   return (
-    <div className="workspace">
-      {session.errorBanner && <div className="error-banner" role="alert">{session.errorBanner}</div>}
+    <div className="workspace" id="workspace-panel">
+      {session.errorBanner && (
+        <div className="error-banner" role="alert"><strong>Error</strong> {session.errorBanner}</div>
+      )}
+      {session.errorBanner && session.response && (
+        <p className="stale-note">Previous score. The latest action failed. These numbers are not the result of that action.</p>
+      )}
       {session.busy && <p className="sub" aria-busy="true">Scoring is in progress. Layout space stays reserved.</p>}
       {resultsOrMl(session)}
     </div>
   );
 }
 
+function useNarrowScroll(tab: string, errorBanner: string) {
+  const seen = useRef(false);
+  useEffect(() => {
+    if (!seen.current) {
+      seen.current = true;
+      return;
+    }
+    if (!window.matchMedia('(max-width: 1100px)').matches) return;
+    document.getElementById('workspace-panel')?.scrollIntoView({ block: 'start' });
+  }, [tab]);
+  useEffect(() => {
+    if (!errorBanner) return;
+    if (!window.matchMedia('(max-width: 1100px)').matches) return;
+    document.querySelector('.error-banner')?.scrollIntoView({ block: 'start' });
+  }, [errorBanner]);
+}
+
 export default function App() {
   const session = useCalculatorSession();
   const { tab, setTab, theme, setTheme, envMeta, handleExportReport, handleExportPdf, baseline, setBaseline, setComparison, setToast } = session;
+  useNarrowScroll(tab, session.errorBanner);
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -248,6 +272,7 @@ export default function App() {
               clearStoredBaseline();
               setBaseline(null);
               setComparison(null);
+              setToast('Baseline cleared');
             }}
           />
         </aside>

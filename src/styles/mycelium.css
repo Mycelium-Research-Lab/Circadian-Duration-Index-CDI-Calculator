@@ -393,7 +393,16 @@ html[data-theme='command-dark'] .theme-opt[aria-pressed='true'] { color: #090b0e
 
 /* ===== Charts ===== */
 .chart-wrap { padding: 10px 14px 12px; overflow-x: auto; }
-.chart-wrap svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.chart-wrap svg,
+.long-body svg[role="img"] {
+  display: block;
+  width: 1000px;
+  min-width: 1000px;
+  max-width: none;
+  height: auto;
+}
+.long-body svg[role="img"] { width: 520px; min-width: 520px; }
+.long-body { overflow-x: auto; }
 .chart-plot { position: relative; width: 100%; }
 .chart-tooltip {
   position: absolute;

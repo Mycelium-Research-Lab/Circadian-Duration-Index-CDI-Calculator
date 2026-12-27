@@ -20,6 +20,13 @@
   background: var(--bad-bg);
   border: 1px solid var(--bad-fg);
 }
+.stale-note {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-fg);
+}
 .toast.ok { color: var(--ok-fg); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -44,10 +51,15 @@
   .ml-grid, .ml-col, .card { min-width: 0; max-width: 100%; }
   .clusters, .daily, .art-stats { grid-template-columns: 1fr; }
 }
-.chart-scroll-hint { display: none; margin: 0; padding: 8px 18px 0; font-size: 12px; color: var(--ink-muted); }
-@media (max-width: 720px) {
-  .chart-scroll-hint { display: block; }
+.chart-scroll-hint,
+.art-scroll-hint {
+  display: block;
+  margin: 0;
+  padding: 8px 18px 0;
+  font-size: 12px;
+  color: var(--ink-muted);
 }
+.art-scroll-hint { padding: 8px 0 0; }
 @media (max-width: 480px) {
   .kpis { grid-template-columns: 1fr; }
   .layout, .sidebar, .workspace, .card { max-width: 100%; min-width: 0; }

@@ -1,6 +1,6 @@
 # TREE.md
-Generated: 2026-12-26T23:45:08.412Z
-Commit: 5954ddf
+Generated: 2026-12-27T00:11:17.388Z
+Commit: 16b3e3e
 Refactor trigger: source files > 500 lines flagged OVERSIZE
 
 Top-level roles:
@@ -188,15 +188,15 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | src-tauri/src/main.rs | 523 | 14 |  |
 | src-tauri/tauri.conf.json | 2021 | 67 |  |
 | src/App.test.tsx | 10142 | 238 |  |
-| src/App.tsx | 10247 | 262 |  |
+| src/App.tsx | 11200 | 287 |  |
 | src/assets/cdi-mark.png | 71689 | binary |  |
 | src/charts.test.tsx | 3725 | 101 |  |
-| src/charts.tsx | 17991 | 376 |  |
+| src/charts.tsx | 17942 | 376 |  |
 | src/components/BaselinePanel.tsx | 1899 | 53 |  |
 | src/components/CohortView.tsx | 2772 | 81 |  |
 | src/components/CommandBar.tsx | 2728 | 64 |  |
 | src/components/IntakePanel.tsx | 4756 | 113 |  |
-| src/components/MlView.tsx | 14960 | 326 |  |
+| src/components/MlView.tsx | 15056 | 327 |  |
 | src/components/ReportActions.tsx | 1008 | 33 |  |
 | src/components/ResultsView.tsx | 6474 | 147 |  |
 | src/components/SettingHelp.tsx | 1339 | 64 |  |
@@ -211,12 +211,12 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | src/lib/format.ts | 2856 | 77 |  |
 | src/lib/intakeHandlers.ts | 2847 | 75 |  |
 | src/lib/session.ts | 3274 | 88 |  |
-| src/lib/useCalculatorSession.ts | 15916 | 337 |  |
+| src/lib/useCalculatorSession.ts | 16714 | 352 |  |
 | src/main.tsx | 805 | 23 |  |
 | src/persistence/baselineStore.ts | 2069 | 69 |  |
 | src/sample.ts | 506 | 31 |  |
-| src/styles/app.css | 2147 | 58 |  |
-| src/styles/mycelium.css | 25688 | 563 |  |
+| src/styles/app.css | 2292 | 70 |  |
+| src/styles/mycelium.css | 25842 | 572 |  |
 | src/vite-env.d.ts | 357 | 12 |  |
 | src/wasm/.gitkeep | 0 | 0 |  |
 | src/wasm/cdi_wasm.d.ts | 3294 | 63 |  |

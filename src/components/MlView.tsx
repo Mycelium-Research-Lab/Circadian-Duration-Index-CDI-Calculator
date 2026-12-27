@@ -183,6 +183,7 @@ function ArtifactCard(props: MlProps) {
               <button className="btn btn-sm btn-cyan-outline" type="button" onClick={onExcludeAll}>Exclude all flagged</button>
               <button className="btn btn-sm" type="button" onClick={onKeepAll}>Keep all bins</button>
             </div>
+            <p className="art-scroll-hint">Scroll sideways to see every flagged-bin column.</p>
             <ArtifactTable response={response} excludedBins={excludedBins} onToggleBin={onToggleBin} />
             <p className="art-foot">
               Resolution {resolution} min. Isolation Forest seed 42. Excluded bins are set to 0, then the usual bottom 5% filter and circular CDI run on the cleaned series.
