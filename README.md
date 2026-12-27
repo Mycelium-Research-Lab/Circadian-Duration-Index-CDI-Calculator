@@ -55,7 +55,7 @@ The header chip reads **OFFLINE-READY**. The environment strip reads **RESEARCH 
 
 Two input tabs sit in the sidebar:
 
-- **Manual Input**: paste a list of activity counts (commas or whitespace).
+- **Manual Input**: paste a list of activity counts (commas, spaces, tabs, and line breaks).
 - **CSV Upload**: click to choose a file, or paste table text. The file picker accepts **`.csv`**, **`.txt`**, **`.xlsx`**, and **`.xls`**.
 - **Cohort**: choose a cohort workbook or several recording files. Every subject is scored with the same thresholds.
 
