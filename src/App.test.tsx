@@ -121,6 +121,21 @@ describe('Mycelium UI interpretation card', () => {
     expect(card.textContent).toMatch(/Weak\/absent consolidation/);
   });
 
+  it('explains that manual paste separators split counts, and days come from the count total', async () => {
+    render(<App />);
+    await screen.findByText(/RESEARCH WORKBENCH/);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('tab', { name: 'Manual Input' }));
+    });
+    const help = screen.getByText(/Commas, spaces, tabs, and line breaks separate one count from the next/);
+    expect(help.textContent).toMatch(/detects 1 to 14 days from the total number of counts/);
+    expect(screen.getByLabelText('Activity data').getAttribute('aria-describedby')).toBe('manual-paste-help');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('tab', { name: 'CSV Upload' }));
+    });
+    expect(screen.queryByText(/Commas, spaces, tabs, and line breaks separate one count from the next/)).toBeNull();
+  });
+
   it('shows GovCon chrome, attribution, and theme toggle', async () => {
     render(<App />);
     expect(await screen.findByText(/RESEARCH WORKBENCH/)).toBeTruthy();

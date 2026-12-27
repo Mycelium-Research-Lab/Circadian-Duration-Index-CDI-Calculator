@@ -55,7 +55,7 @@ The header chip reads **OFFLINE-READY**. The environment strip reads **RESEARCH 
 
 Two input tabs sit in the sidebar:
 
-- **Manual Input**: paste a list of activity counts (commas or whitespace).
+- **Manual Input**: paste activity counts in time order. Commas, spaces, tabs, and line breaks separate one count from the next. The calculator reads the paste as one list, then detects 1 to 14 days from the total number of counts. After the last count of a day, continue with the first count of the next day. A table with one column per day belongs on **CSV Upload**.
 - **CSV Upload**: click to choose a file, or paste table text. The file picker accepts **`.csv`**, **`.txt`**, **`.xlsx`**, and **`.xls`**.
 - **Cohort**: choose a cohort workbook or several recording files. Every subject is scored with the same thresholds.
 
@@ -63,11 +63,20 @@ Two input tabs sit in the sidebar:
 
 Copy these layouts. Excel workbooks use the same headers on the first row.
 
-1. Manual paste:
+1. Manual paste. These two pastes are the same list. Line breaks separate counts the same way spaces do. The day split comes from the total number of counts:
 
 ```text
 45 35 24 65 65 24 56 35 35 56 24 14
 ```
+
+```text
+45 35 24
+65 65 24
+56 35 35
+56 24 14
+```
+
+For hourly data, 24 counts are one day. The next 24 counts are the next day. 72 counts are 3 days.
 
 2. ClockLab CSV or TXT (`day 1`, `day 2`, `day 3`):
 

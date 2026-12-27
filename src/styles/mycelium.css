@@ -326,6 +326,8 @@ html[data-theme='command-dark'] .theme-opt[aria-pressed='true'] { color: #090b0e
   border-bottom: 2px solid transparent; margin-bottom: -1px;
 }
 .seg button[aria-selected='true'] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.hint { margin: 8px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-muted); }
+.intake-help { margin: 0 0 8px; }
 .data-area {
   width: 100%; height: 392px; resize: vertical;
   padding: 8px 10px;
@@ -334,6 +336,7 @@ html[data-theme='command-dark'] .theme-opt[aria-pressed='true'] { color: #090b0e
   font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 1.5;
   white-space: pre; tab-size: 8;
 }
+.data-area::placeholder { color: var(--ink-muted); opacity: 1; }
 .drop {
   display: flex; align-items: center; justify-content: center; gap: 8px;
   height: 44px; margin-bottom: 8px;

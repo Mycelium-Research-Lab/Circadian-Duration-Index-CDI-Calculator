@@ -46,7 +46,19 @@ function SingleIntake(props: IntakePanelProps) {
         <button type="button" role="tab" aria-selected={props.inputKind === 'csv'} onClick={() => props.setInputKind('csv')}>CSV Upload</button>
       </div>
       {props.inputKind === 'manual' ? (
-        <textarea className="data-area" aria-label="Activity data" placeholder="Copy and paste data from CSV or similar table..." value={props.manualData} onChange={(e) => props.setManualData(e.target.value)} />
+        <>
+          <p className="hint intake-help" id="manual-paste-help">
+            Commas, spaces, tabs, and line breaks separate one count from the next. Paste every count in time order. After the last count of a day, continue with the first count of the next day. The calculator detects 1 to 14 days from the total number of counts. Use CSV Upload when each day is its own column.
+          </p>
+          <textarea
+            className="data-area"
+            aria-label="Activity data"
+            aria-describedby="manual-paste-help"
+            placeholder="Paste counts in time order"
+            value={props.manualData}
+            onChange={(e) => props.setManualData(e.target.value)}
+          />
+        </>
       ) : (
         <>
           <label className="drop" htmlFor="csv-file">

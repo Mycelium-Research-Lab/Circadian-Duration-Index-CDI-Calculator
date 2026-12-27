@@ -1,6 +1,6 @@
 # TREE.md
-Generated: 2026-12-27T00:11:17.388Z
-Commit: 16b3e3e
+Generated: 2026-12-27T05:27:14.813Z
+Commit: fc14fda
 Refactor trigger: source files > 500 lines flagged OVERSIZE
 
 Top-level roles:
@@ -112,7 +112,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | public/favicon.ico | 82969 | binary |  |
 | public/icon.png | 279337 | binary |  |
 | pyproject.toml | 888 | 34 |  |
-| README.md | 23416 | 397 |  |
+| README.md | 23999 | 406 |  |
 | RELEASE_NOTES_v3.1.1.md | 6796 | 239 |  |
 | RTM.md | 936 | 14 |  |
 | RUNBOOK.md | 2163 | 76 |  |
@@ -187,7 +187,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | src-tauri/src/lib.rs | 5067 | 156 |  |
 | src-tauri/src/main.rs | 523 | 14 |  |
 | src-tauri/tauri.conf.json | 2021 | 67 |  |
-| src/App.test.tsx | 10142 | 238 |  |
+| src/App.test.tsx | 10979 | 253 |  |
 | src/App.tsx | 11200 | 287 |  |
 | src/assets/cdi-mark.png | 71689 | binary |  |
 | src/charts.test.tsx | 3725 | 101 |  |
@@ -195,7 +195,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | src/components/BaselinePanel.tsx | 1899 | 53 |  |
 | src/components/CohortView.tsx | 2772 | 81 |  |
 | src/components/CommandBar.tsx | 2728 | 64 |  |
-| src/components/IntakePanel.tsx | 4756 | 113 |  |
+| src/components/IntakePanel.tsx | 5271 | 125 |  |
 | src/components/MlView.tsx | 15056 | 327 |  |
 | src/components/ReportActions.tsx | 1008 | 33 |  |
 | src/components/ResultsView.tsx | 6474 | 147 |  |
@@ -216,7 +216,7 @@ TREE.md itself is omitted from the file table so the generator is stable.
 | src/persistence/baselineStore.ts | 2069 | 69 |  |
 | src/sample.ts | 506 | 31 |  |
 | src/styles/app.css | 2292 | 70 |  |
-| src/styles/mycelium.css | 25842 | 572 |  |
+| src/styles/mycelium.css | 26029 | 575 |  |
 | src/vite-env.d.ts | 357 | 12 |  |
 | src/wasm/.gitkeep | 0 | 0 |  |
 | src/wasm/cdi_wasm.d.ts | 3294 | 63 |  |
